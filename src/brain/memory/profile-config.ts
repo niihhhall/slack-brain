@@ -3,17 +3,60 @@ import type { ProfileBucketDef } from "@repo/db/schema/common"
 // Company Brain memory-model config: the memory buckets offered to ingestion
 // plus the per-scope entity context that steers tagged Slack memory ingestion.
 
+/**
+ * supermemory rejects container tag settings whose entityContext is longer
+ * than this. Changed by Nihal Mishra, 2026-11-01: every builder below now
+ * stays within it (the old shared context was about 2,700 characters).
+ */
+export const ENTITY_CONTEXT_MAX_CHARS = 1500
+
 // Capture policy woven into every tag's entity context: infer from behaviour,
 // decay-unless-reinforced, durable-vs-transient. Lives here, not org filterPrompt.
+// Changed by Nihal Mishra, 2026-11-01: same rules, shorter wording.
 export const BRAIN_CAPTURE_POLICY = [
-	"Capture durable, future-useful knowledge — decisions and the reasoning behind them, ownership and who is responsible for what, commitments and their status/blockers, status changes, resolved canonical answers to recurring questions, and constraints. Keep these permanent (no forget horizon).",
-	"Infer freely from behavior and repeated patterns — you do NOT need someone to state something explicitly. An observed pattern is a valid memory.",
-	"Because memory decays, give transient or low-confidence facts a forget horizon so they fade on their own: current status, 'today/this week', live counts, and single-observation inferences that may not recur. When the same thing shows up again, reinforce/update the existing memory instead of adding a duplicate — that renews it and firms it up.",
-	"When new information supersedes an old fact (moved from X to Y, no longer, now), update the existing memory rather than creating a parallel one.",
-	"Capture temporal context: when a fact is tied to a date, event, deadline, incident, or status change, state the date in the memory as YYYY-MM-DD so it can be ordered and staleness resolved.",
-	"Do NOT capture casual chatter and social banter, secrets/credentials, or unverified speculation.",
-	"NEVER store anything a connected tool owns as the live source of truth — PR or review status, issue/ticket state, assignees, deploy or build status, current metrics or counts, calendar or roster state, document contents. Fetch these live from the tool every time; storing them only plants data that goes stale fast and then reads as fact when it is wrong. The ONLY exception is a fact whose tool is not connected for this workspace — and even then, prefer getting it connected.",
+	"Keep durable knowledge permanent: decisions and why, who owns what, commitments with status or blockers, status changes, settled answers to recurring questions, constraints.",
+	"Infer from repeated behavior; it need not be stated.",
+	"Give transient or low-confidence facts (current status, this week, live counts, one-off inferences) a forget horizon. When something recurs or is superseded (now, no longer, moved to), update the existing memory instead of adding a duplicate.",
+	"Date time-bound facts as YYYY-MM-DD.",
+	"Skip banter, secrets or credentials, and speculation.",
+	"Never store live state a connected tool owns (PR or issue status, assignees, deploys, metrics, calendar, doc contents); fetch it live. Store it only when that tool is not connected.",
 ].join("\n")
+
+const PERSON_TAG_RULE =
+	"Save a fact mainly about one teammate with their person_<slack_user_id> tag."
+
+function clip(text: string, max: number): string {
+	if (text.length <= max) return text
+	if (max <= 1) return ""
+	return `${text.slice(0, max - 1).trimEnd()}…`
+}
+
+/**
+ * Joins entity context lines within ENTITY_CONTEXT_MAX_CHARS. Fixed lines are
+ * kept whole; the one flexible line (free text from the workspace, such as the
+ * company description or channel purpose) is shortened to fit.
+ */
+function fitEntityContext(
+	lines: ReadonlyArray<string | { flex: string }>,
+): string {
+	const present = lines.filter((line) =>
+		typeof line === "string" ? line.length > 0 : line.flex.length > 0,
+	)
+	const fixedChars = present.reduce<number>(
+		(sum, line) => sum + (typeof line === "string" ? line.length : 0),
+		0,
+	)
+	const separators = Math.max(present.length - 1, 0)
+	const flexBudget = Math.max(
+		ENTITY_CONTEXT_MAX_CHARS - fixedChars - separators,
+		0,
+	)
+	const joined = present
+		.map((line) => (typeof line === "string" ? line : clip(line.flex, flexBudget)))
+		.filter(Boolean)
+		.join("\n")
+	return clip(joined, ENTITY_CONTEXT_MAX_CHARS)
+}
 
 export const BRAIN_MEMORY_BUCKETS: ProfileBucketDef[] = [
 	{
@@ -67,12 +110,12 @@ export const BRAIN_SELF_BUCKETS: ProfileBucketDef[] = [
 ]
 
 export function buildBrainSelfEntityContext(): string {
-	return [
+	return fitEntityContext([
 		"This tag is the agent's own profile: how the company brain should talk AND operate in THIS workspace. It is about the AGENT, not the company or any person.",
 		"Actively capture every durable style or operating fact you observe and classify it into exactly one of these buckets: voice, social, culture, do_not, self_concept, operating. Use ONLY those six — never the preferences bucket or any other; those do not apply to this tag. Do not skip style, instructional, or workflow content — recording how the agent should talk and operate is the entire purpose of this tag.",
 		"Keep it a small, bounded profile, not a corpus: when new information refines or contradicts an existing style fact, update the existing memory rather than adding a parallel one.",
 		"Only generalize to team-level style. Never store one person's individual preference here, company facts, anyone's personal information, or specific jokes — capture the humor STYLE, not the joke.",
-	].join("\n")
+	])
 }
 
 /** Shared Team Brain (`sm_org_shared`) entity context. */
@@ -81,19 +124,17 @@ export function buildBrainSharedEntityContext(params: {
 	domain?: string | null
 	about?: string | null
 }): string {
-	const header = `Organization: ${params.orgName}${params.domain ? ` (${params.domain})` : ""}. This is the shared Company Brain for everyone in this org — the team's collective memory, fed continuously from Slack.`
-	const aboutLine = params.about?.trim() ? `About: ${params.about.trim()}` : ""
-	return [
+	// Changed by Nihal Mishra, 2026-11-01: shorter wording, fits the 1500 limit.
+	const header = `Organization: ${params.orgName}${params.domain ? ` (${params.domain})` : ""}. Shared Company Brain: this org's collective memory, fed from Slack.`
+	const about = params.about?.trim()
+	return fitEntityContext([
 		header,
-		aboutLine,
-		"Scope every memory to this organization — its people, teams, projects, customers, decisions, and product/domain terms.",
-		"When a fact is clearly and primarily about one teammate, save it with that teammate's stable person_<slack_user_id> memory tag.",
-		"A full profile isn't provided yet: infer the org's products, structure, and vocabulary from ingested content, and treat recurring names (people, repos, products, customers, projects) as this org's entities.",
-		"Hold exactly ONE current answer per subject. When a new fact changes who owns or is responsible for something, or updates a subject's status/role/decision already in memory (a new owner, a handoff, 'now', 'no longer', 'moved to'), UPDATE that subject's existing memory (emit an updates relation) instead of storing a parallel fact — the related memories are provided for exactly this.",
+		{ flex: about ? `About: ${about}` : "" },
+		"Scope memories to this org: its people, teams, projects, customers, decisions and product terms. Treat recurring names as this org's entities.",
+		PERSON_TAG_RULE,
+		"Hold ONE current answer per subject: when an owner, status, role or decision changes (new owner, handoff, now, no longer, moved to), update that memory (updates relation) instead of storing a parallel fact.",
 		BRAIN_CAPTURE_POLICY,
-	]
-		.filter(Boolean)
-		.join("\n")
+	])
 }
 
 /** Personal-DM tag (`user_{userId}`) entity context. */
@@ -101,12 +142,12 @@ export function buildBrainPersonalEntityContext(params: {
 	memberName?: string | null
 }): string {
 	const who = params.memberName?.trim() || "this teammate"
-	return [
+	return fitEntityContext([
 		`This is ${who}'s private memory, formed only from their direct messages with Company Brain.`,
 		`Capture what helps serve ${who} personally: their preferences and working patterns, their tasks and next steps, and their working context.`,
 		"Infer preferences and patterns from their behavior generously — you do not need them stated. Single-observation or low-confidence inferences should carry a short forget horizon so they fade unless they recur; when the same pattern shows up again, reinforce the existing memory. Real patterns survive, one-offs fade.",
 		"Do NOT capture company-wide facts (those belong in the shared brain) or other people's private information. This memory is private to this person.",
-	].join("\n")
+	])
 }
 
 /** Private Slack channel tag (`slack_channel_{channelId}`) entity context. */
@@ -117,16 +158,13 @@ export function buildBrainPrivateChannelEntityContext(params: {
 	const label = params.channelName?.trim()
 		? `the private channel #${params.channelName.trim()}`
 		: "this private channel"
-	const purposeLine = params.purpose?.trim()
-		? `Purpose: ${params.purpose.trim()}`
-		: ""
-	return [
+	const purpose = params.purpose?.trim()
+	return fitEntityContext([
 		`This is ${label}.`,
-		purposeLine,
-		"Capture company-relevant knowledge scoped to this channel's members and topics. When a fact is clearly about one teammate, save it with that teammate's stable person_<slack_user_id> memory tag.",
+		{ flex: purpose ? `Purpose: ${purpose}` : "" },
+		"Capture company-relevant knowledge scoped to this channel's members and topics.",
+		PERSON_TAG_RULE,
 		"Do NOT leak this into the shared brain.",
 		BRAIN_CAPTURE_POLICY,
-	]
-		.filter(Boolean)
-		.join("\n")
+	])
 }
