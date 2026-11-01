@@ -23,6 +23,30 @@ const MAX_ROWS_PER_CHANNEL = 200
 const MAX_READABLE_CHANNELS = 100
 /** Most channels with recent activity looked at while finding readable ones. */
 const MAX_SCANNED_CHANNELS = 1000
+/** Most live Slack privacy checks per search. */
+const MAX_LIVE_CHECKS = 10
+/** A live privacy check slower than this counts as unknown privacy. */
+const LIVE_CHECK_TIMEOUT_MS = 3000
+
+/** Resolves to the check's result, or undefined on timeout or error. */
+async function withTimeout<T>(
+	promise: Promise<T>,
+	ms: number,
+): Promise<T | undefined> {
+	let timer: ReturnType<typeof setTimeout> | undefined
+	try {
+		return await Promise.race([
+			promise,
+			new Promise<undefined>((resolve) => {
+				timer = setTimeout(() => resolve(undefined), ms)
+			}),
+		])
+	} catch {
+		return undefined
+	} finally {
+		if (timer !== undefined) clearTimeout(timer)
+	}
+}
 
 export type RecentUnsavedResult = {
 	messages: RecentChannelMessage[]
@@ -167,28 +191,32 @@ export async function findRecentUnsavedMessages(
 			}
 		}
 
-		const ranked = rankRecentMessages(candidates, args.query, RECENT_UNSAVED_LIMIT)
-		// Re-check, live, every public-cache channel that made it into the result.
+		// Rank every candidate, then fill the result in rank order. A channel
+		// read through the public cache is re-checked live the first time one
+		// of its messages is reached, so a channel that turns out private or
+		// unknown is dropped and lower-ranked messages fill its place.
+		const ranked = rankRecentMessages(candidates, args.query, candidates.length)
 		const checkPrivacy = args.checkPrivacy ?? slackPrivacyCheck(args.botToken)
-		const toCheck = [...new Set(ranked.map((m) => m.channelId))].filter((id) =>
-			viaPublicCache.has(id),
-		)
-		const confirmedPublic = new Set<string>()
-		await Promise.all(
-			toCheck.map(async (channelId) => {
-				try {
-					if ((await checkPrivacy(channelId)) === false) {
-						confirmedPublic.add(channelId)
-					}
-				} catch {
-					// Unknown privacy: leave the channel out.
+		const liveVerdict = new Map<string, boolean>()
+		const messages: RecentChannelMessage[] = []
+		for (const message of ranked) {
+			if (messages.length >= RECENT_UNSAVED_LIMIT) break
+			if (viaPublicCache.has(message.channelId)) {
+				let confirmed = liveVerdict.get(message.channelId)
+				if (confirmed === undefined) {
+					if (liveVerdict.size >= MAX_LIVE_CHECKS) break
+					confirmed =
+						(await withTimeout(
+							checkPrivacy(message.channelId),
+							LIVE_CHECK_TIMEOUT_MS,
+						)) === false
+					liveVerdict.set(message.channelId, confirmed)
+					if (!confirmed) skippedChannels += 1
 				}
-			}),
-		)
-		const messages = ranked.filter(
-			(m) => !viaPublicCache.has(m.channelId) || confirmedPublic.has(m.channelId),
-		)
-		skippedChannels += toCheck.length - confirmedPublic.size
+				if (!confirmed) continue
+			}
+			messages.push(message)
+		}
 		return { messages, channelNames, skippedChannels }
 	} catch (error) {
 		console.warn("[company-brain] recent unsaved lookup failed:", error)

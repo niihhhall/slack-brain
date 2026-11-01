@@ -126,18 +126,26 @@ function segmentWords(run: string): string[] {
  * characters and skip stopwords; words in other scripts (Japanese, Arabic and
  * so on) are segmented and need 2+ characters, since they are often short.
  */
+function addToken(tokens: Set<string>, word: string): void {
+	if (/^[a-z0-9]+$/.test(word)) {
+		if (word.length < 3 || STOPWORDS.has(word)) return
+		// Light stemming so "invoices" matches "invoice".
+		tokens.add(word.length > 4 && word.endsWith("s") ? word.slice(0, -1) : word)
+		return
+	}
+	if (Array.from(word).length >= 2) tokens.add(word)
+}
+
 export function matchTokens(text: string): Set<string> {
 	const tokens = new Set<string>()
 	for (const raw of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
 		if (/^[a-z0-9]+$/.test(raw)) {
-			if (raw.length < 3 || STOPWORDS.has(raw)) continue
-			// Light stemming so "invoices" matches "invoice".
-			tokens.add(raw.length > 4 && raw.endsWith("s") ? raw.slice(0, -1) : raw)
+			addToken(tokens, raw)
 			continue
 		}
-		for (const word of segmentWords(raw)) {
-			if (Array.from(word).length >= 2) tokens.add(word)
-		}
+		// Mixed runs like "invoicesを送る": each segmented word gets the rules
+		// for its own script.
+		for (const word of segmentWords(raw)) addToken(tokens, word)
 	}
 	return tokens
 }

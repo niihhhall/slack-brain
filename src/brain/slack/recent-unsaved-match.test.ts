@@ -54,6 +54,12 @@ describe("matchTokens", () => {
 		])
 	})
 
+	it("applies ASCII rules to English words inside mixed-script text", () => {
+		const tokens = matchTokens("Invoicesを送る")
+		expect(tokens.has("invoice")).toBe(true)
+		expect(tokens.has("invoices")).toBe(false)
+	})
+
 	it("keeps words in non-Latin scripts", () => {
 		// The word segmenter splits 請求書 into 請求 and 書; 請求 carries the match.
 		expect(matchTokens("請求書 は 毎月 1日").has("請求")).toBe(true)
