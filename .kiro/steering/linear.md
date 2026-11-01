@@ -9,6 +9,8 @@
 |---|---|
 | M1 Use it | Local setup and real use for 2 to 4 weeks. |
 | M2 Build for myself | Changes for Nihal's own use case. Issues added when M1 ends. |
+| M3 Move to Render | Run on Render (Postgres, Key Value, Inngest) instead of Cloudflare. Slack only. |
+| M4 Discord | Discord adapter on the shared brain core. Needs M3. |
 
 Future work goes in as a new milestone, a new phase label, or a Backlog issue. Ask Nihal which one.
 
