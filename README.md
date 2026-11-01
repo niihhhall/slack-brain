@@ -1,153 +1,144 @@
-<img width="4000" height="1405" alt="Company Brain" src="https://github.com/user-attachments/assets/9ee4f71f-0612-452a-8d58-862aee510086" />
-
 <h1 align="center">Company Brain</h1>
 
 <p align="center">
-  <strong>A teammate in your Slack that truly knows and understands your company, and can do anything.</strong>
+  <strong>An AI teammate in Slack that remembers what your team decides, answers from your own conversations, and gets work done in your tools.</strong>
 </p>
 
 <p align="center">
-  <a href="#deploy-in-five-minutes">Deploy</a> ·
-  <a href="docs/guide/README.md">User guide</a> ·
-  <a href="docs/guide/permissions.md">Permissions</a> ·
-  <a href="docs/guide/use-cases/overview.md">Use cases</a> ·
-  <a href="https://supermemory.link/discord">Discord</a>
-</p>
-
-<p align="center">
+  <img src="https://img.shields.io/badge/repo-private-555?style=flat-square" alt="Private repo" />
+  <img src="https://img.shields.io/badge/built%20by-Markeye-0b5cff?style=flat-square" alt="Built by Markeye" />
+  <img src="https://img.shields.io/badge/platform-Slack-4A154B?style=flat-square&logo=slack&logoColor=white" alt="Slack" />
+  <img src="https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Workers" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/tests-64%20passing-2ea44f?style=flat-square" alt="64 tests passing" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-blue?style=flat-square" alt="Apache 2.0" /></a>
-  <a href="https://supermemory.ai"><img src="https://img.shields.io/badge/memory-supermemory-blue?style=flat-square" alt="Memory by supermemory" /></a>
-  <a href="https://developers.cloudflare.com/workers/"><img src="https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?style=flat-square" alt="Runs on Cloudflare Workers" /></a>
 </p>
 
 <p align="center">
-  <strong>Used to be a paid product with thousands of users. Now it's free and open source.</strong><br/>
-  <a href="https://x.com/supermemory/status/2081781184980246897?s=20">Read the announcement →</a>
-</p>
-
-<p align="center">
-  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/supermemoryai/company-brain"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" /></a>
+  Built by <strong>Markeye</strong> for our own team and for our clients.
 </p>
 
 ---
 
-A few weeks ago, we discontinued our [Company Brain product](https://x.com/supermemory/status/2081781184980246897?s=20) at [supermemory](https://supermemory.ai). This is that product, the whole thing, open sourced and rebuilt to run on your own Cloudflare account.
+## Contents
+- [About](#about)
+- [Features](#features)
+- [How it works](#how-it-works)
+- [How we use it at Markeye](#how-we-use-it-at-markeye)
+- [For clients](#for-clients)
+- [Install and run](#install-and-run)
+- [How to use it](#how-to-use-it)
+- [Tests](#tests)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [Credits](#credits)
+- [License](#license)
 
-Your team's knowledge is scattered across Slack threads, docs, tickets and people's heads. Company Brain sits in Slack, remembers what your team says, and answers from it. Then it goes and does the work: opens the issue, reads the PR, digs into the repo. And when a conversation needs something it knows, it speaks up on its own.
+## About
 
-> **#eng**
->
-> **Alex:** is prod down? a couple of customers are pinging me
->
-> **Company Brain:** Not fully down. `api/search` is elevated, 42 errors in the last 15 minutes, and Kush is already on it. Probably this morning's deploy.
+### The problem
+A team's knowledge is spread across Slack threads, docs, tickets and people's heads. Decisions get made in a thread and are hard to find a week later. One person knows how something works, and they are away. New people ask the same questions again. Time goes into hunting for answers instead of doing the work.
 
-Nobody mentioned the bot. It spoke up because it knew the answer.
+### What it is
+Company Brain is a teammate that lives in Slack. It reads the channels it is in, remembers decisions, owners and context, and answers questions from what your team actually said. It can also act in your tools, for example open a Linear issue, and it can speak up in a conversation when it knows the answer.
 
+### Why we built it
+At **Markeye** we wanted one place that remembers everything our team decides, without anyone writing notes. We use it ourselves first, learn what works, and then set it up for clients who have the same problem.
+
+### Challenges we solved
+- **Memory was too slow.** A new fact took 3 to 4 minutes, and sometimes more than 16, before the bot could recall it. We fixed a setting that was never sent to the memory service and shortened the save wait. A fact posted in a channel can now be answered within seconds.
+- **Privacy had to stay strict with the speed fix.** Answers from fresh messages use the same access rules as memory, and the bot asks Slack live whether a channel is still public before it uses it.
+- **It runs on free plans while we test.** The bot works with free AI models and the free memory plan, so testing costs nothing.
+
+## Features
 | | |
 |---|---|
-| 🧠 **Remembers** | Decisions, projects, owners and context from the channels it's in, kept current as people talk. No one has to write anything down. |
-| 💬 **Answers from your team** | Not from the internet, not from guesswork: from your own conversations and connected tools. |
-| 🛠️ **Acts in your tools** | GitHub, Linear, Notion, Google Workspace and hundreds more over MCP. It opens the issue instead of telling you to. |
-| 📣 **Speaks up** | Chimes in when a conversation needs something it knows. You decide how chatty it is, org-wide and per channel. |
-| 💻 **Runs code** | Its own sandbox: clones repos, runs scripts, and hands back charts, CSVs and PDFs right in Slack. |
-| 🌙 **Works while you sleep** | Scheduled digests to a channel or your DMs, plus research it kicks off on its own. |
-| 🎓 **Learns your way** | Skills teach it your processes, formats and voice. A workspace prompt sets how it behaves everywhere. |
+| 🧠 **Remembers** | Decisions, projects, owners and context from the channels it is in. Nobody has to write anything down. |
+| 💬 **Answers from your team** | From your own conversations and connected tools, not from guesswork. |
+| ⚡ **Fast recall** | A fact posted seconds ago can already be answered. It becomes a lasting memory in about 30 seconds. |
+| 🔒 **Private by design** | It only reads with the asker's own access (see below). |
+| 🛠️ **Acts in your tools** | Linear, GitHub, Notion, Google Workspace and more, always under the asker's own connection. |
+| 📣 **Speaks up** | Joins a conversation when it knows the answer. You set how chatty it is. |
+| 🌙 **Works on a schedule** | Digests to a channel or a DM, and research on its own. |
+| 🎓 **Learns your way** | Skills teach it your processes, formats and voice. |
+| 📊 **Dashboard** | A web page with a live graph of what it remembers, plus settings for tools, models, skills and automations. |
 
----
-
-## Private by design
-
-Memory isn't one big bucket. It's a permissions graph, and the brain only ever reads with the asker's own access.
-
-| Where you ask | What it can draw on |
+### Privacy rules
+| Where you ask | What it can use |
 |---|---|
-| **A public channel** | The shared brain everyone in the org can see |
-| **A private channel** | That channel's memory, plus the shared brain |
-| **Your DMs** | Your personal memory, every private channel you're in, and the shared brain |
+| A public channel | The shared team memory |
+| A private channel | That channel's memory plus the shared team memory |
+| Your DMs with the bot | Your personal memory, every private channel you are in, and the shared team memory |
 
-So it can't leak something you couldn't see yourself. Tool access works the same way: writes always run under your own connection, and when a request needs a tool only a teammate has connected, it asks them first with an approve or deny card. Nothing is granted silently.
+It never reads DMs between people, and it never reads a private channel unless someone invites it there.
 
----
+## How it works
+1. Your team talks in Slack as usual.
+2. About 20 seconds after a channel goes quiet, the bot picks out what is worth keeping (decisions, owners, commitments) and saves it as memory.
+3. Someone asks a question, in a channel or in a DM.
+4. The bot searches the memory and the latest channel messages, using only what the asker is allowed to see.
+5. It answers, and names where the answer came from. If it does not know, it says so.
 
-## Get started
+## How we use it at Markeye
+| Use | Example question in Slack |
+|---|---|
+| Team memory | "What did we decide about the outreach copy last week?" |
+| Owners | "Who owns client invoicing?" |
+| Client details | "What did we agree with this client about pricing?" |
+| Channel status | "What happened in the alerts channel today?" |
+| Actions | "Create a Linear issue for this bug." |
+| Digests | A Monday summary of last week in `#company-brain` |
+| New teammates | "How do we run lead generation?" answered from past chats |
 
-<table>
-<tr>
-<td width="50%" valign="top">
+## For clients
+We set up one separate Company Brain for each client, on the client's own Slack and accounts, so their data never sits with us. We connect their tools, teach it their processes, and support it after launch. Slack works today. Discord is planned.
 
-<h3>💬 I want it in my Slack</h3>
+## Install and run
+You need Bun, a Cloudflare account (the free plan works), a supermemory key, one AI model key and a Slack workspace.
 
-One click to deploy, two API keys, and a setup page that walks you through the Slack app. The database sets itself up.
+1. Install the packages: `bun install`
+2. Copy `.dev.vars.example` to `.dev.vars` and add your keys.
+3. Start the app: `bun run dev`
+4. Start a tunnel so Slack can reach your computer, and put its address in `PUBLIC_URL`.
+5. Open `/setup` on the tunnel address and follow the steps to create the Slack app and install the bot.
 
-**[→ Deploy in five minutes](#deploy-in-five-minutes)**
+Step by step guide for Windows: [`docs/my-setup/local-setup.md`](docs/my-setup/local-setup.md). All settings, commands and the Cloudflare deploy: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 
-</td>
-<td width="50%" valign="top">
+Your keys stay in `.dev.vars` on your computer, or in Cloudflare secrets when deployed. They never go in the code or in this README.
 
-<h3>🔧 I want to hack on it</h3>
+## How to use it
+- **Ask in a DM:** open the bot's DM in Slack and ask, for example, "What did we decide about project tracking, and who owns it?"
+- **Ask in a channel:** mention the bot, or just ask. It speaks up when it knows the answer.
+- **Dashboard:** open the app's address and sign in with Slack to see the memory graph and change settings.
+- **Connect tools:** on the dashboard, connect Linear, GitHub, Google and others, then ask the bot to act in them.
+- **Teach it:** add skills and a workspace prompt to set how it works and sounds.
 
-TypeScript on Cloudflare Workers, Durable Objects and D1, with memory on [supermemory](https://supermemory.ai). Run it all locally.
+More examples: [`docs/guide/use-cases/overview.md`](docs/guide/use-cases/overview.md).
 
-**[→ Local development](#local-development)**
-
-</td>
-</tr>
-</table>
-
----
-
-## Deploy in five minutes
-
-**1. Click deploy.** It asks for two secrets:
-
-- `SUPERMEMORY_API_KEY`: where the brain keeps its memory. Get one at [console.supermemory.ai](https://console.supermemory.ai).
-- `MODEL_API_KEY`: an Anthropic, OpenAI, Google or xAI key, whichever you have. The brain works out the provider from the key. You pay the provider directly, no markup. An [OpenRouter](https://openrouter.ai) key works too, and reaches every provider's models through one account.
-
-Everything else is provisioned for you: D1, KV, Durable Objects and Workers AI.
-
-**2. Open `/setup`** on your new worker. It checks your keys, hands you a Slack app manifest with your URLs already filled in, and takes the Slack credentials back.
-
-**3. Sign in with Slack.** The first person to sign in owns the deployment.
-
-**4. Install to Slack**, and say hi. 👋
-
-Your team signs in with Slack at `/` to see the brain's home, a live graph of everything it remembers, and settings for tools, models, proactivity, automations and skills.
-
-### Free plan or Workers Paid?
-
-Company Brain runs on Cloudflare's free plan. [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/) ($5/mo) is better, and worth it if your team leans on the brain:
-
-| | Free | Workers Paid |
-|---|---|---|
-| **Long, multi-step answers** | Can get cut short: the free plan allows 50 outbound calls per request | Room for the brain's full tool loop |
-| **Code sandbox** (shell, git, Python) | With a [Daytona](https://daytona.io) key (`DAYTONA_API_KEY`) | Built in, on a Cloudflare container. Daytona still works if you prefer it. |
-
-Everything else works the same on both, including Code Mode: when the brain writes code to chain tool calls or crunch your team directory, it runs in [QuickJS](https://github.com/justjake/quickjs-emscripten) inside the worker, not on paid Dynamic Workers.
-
-To use the built-in container on Workers Paid, uncomment the **Workers Paid** block in `wrangler.jsonc`, set `CONTAINER_SANDBOX` to `"on"`, and redeploy.
-
----
-
-## Local development
-
+## Tests
 ```sh
-bun install
-cp .dev.vars.example .dev.vars   # fill in the two keys
-bun run dev
+bun run check-types
+bun run test
 ```
+Today: 14 test files pass with 64 tests. 2 older test files do not load yet (tracked in our backlog). Before each release we also test in Slack: speed (a fact asked about seconds after posting) and privacy (a private channel without the bot stays invisible).
 
-If you've enabled the Workers Paid block, Docker has to be running for the sandbox container. Slack has to reach your machine, so point a tunnel at the dev server, set `PUBLIC_URL` in `.dev.vars` to the tunnel's URL, and create the Slack app from the tunnel's `/setup` page.
+## Roadmap
+| Milestone | Status |
+|---|---|
+| M1 Use it: run it, test it, use it daily at Markeye | In progress |
+| M2 Build for ourselves: changes from what M1 teaches us | Next |
+| M3 Move to Render: host on Render with Postgres and Inngest | Planned |
+| M4 Discord: the same brain in Discord | Planned |
 
-After changing the schema in `src/db/schema`, run `bun run db:generate`. It writes the migration and bundles it into the worker, which applies it on its next request.
+Work is tracked in Linear (team Markeye, project Company Brain). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
----
+## Contributing
+This repo is private. Team members follow [CONTRIBUTING.md](CONTRIBUTING.md): one Linear issue per change, a branch named after it, and a CodeRabbit reviewed pull request for any code.
 
-<p align="center">
-  <a href="docs/guide/README.md">User guide</a> ·
-  <a href="docs/README.md">Architecture notes</a> ·
-  <a href="https://supermemory.ai">supermemory</a>
-</p>
+## Credits
+- **supermemory:** Company Brain was created by [supermemory](https://supermemory.ai) and open sourced at [supermemoryai/company-brain](https://github.com/supermemoryai/company-brain) under the Apache 2.0 license. All credit for the original product and code goes to them. Our changes build on their work. The bot also uses the supermemory service to store and search memory. We are not linked to or supported by supermemory.
+- **Open source tools:** Cloudflare Workers, Hono, Drizzle ORM, the Vercel AI SDK, React, Tailwind CSS and Bun.
+- **README guide:** this README follows ["How to Write a Good README File for Your GitHub Project"](https://www.freecodecamp.org/news/how-to-write-a-good-readme-file/) by Hillary Nyakundi on freeCodeCamp.
 
-<p align="center">
-  Built by <a href="https://supermemory.ai">supermemory</a>. Apache 2.0.
-</p>
+## License
+Licensed under the [Apache License 2.0](LICENSE), the same license as the original code. Files we changed from the original carry a short "Changed by" note.

@@ -23,6 +23,7 @@ CodeRabbit house rules live in `.coderabbit.yaml` at the repo root. Change them 
    - After `gh pr merge`, confirm the PR state is `MERGED` before any cleanup.
    - Only then delete the branch and the work folder, and switch the app folder back to `main`.
 7. After merge: move the Linear issue to Done, comment with the PR link, update `build-queue.md`, and add any lesson worth keeping to `docs/my-setup/learnings.md`.
+8. **Always update the README, `CHANGELOG.md`, the GitHub description and the topics** (Nihal's standing rule, 2026-11-01). Do this after every merge, every reached milestone and every serious or necessary task, also for docs only work. Use `gh repo edit --description "..." --add-topic a,b --remove-topic c` and check with `gh repo view --json description,repositoryTopics`.
 
 ## One session per repo
 Run only one Kiro session that changes this repo at a time. Two sessions pushing to `main` at once moved `main` under an open PR on 2026-11-01 and made a merge fail. Before starting work, pull `main` and read `build-queue.md`.

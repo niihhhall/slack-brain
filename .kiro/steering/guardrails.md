@@ -5,6 +5,7 @@
 - Docs only changes (`.md`, `docs/`, `.kiro/steering/`) go straight to `main`.
 - Code or config changes (`.ts`, `.tsx`, `package.json`, `wrangler.jsonc`, CI) go on a branch and through a PR. Reviewer: CodeRabbit only (no GitHub Copilot). Follow `review.md`, including the 4 round limit and the safe merge steps.
 - Commit and push after every finished piece of work. `git status` must be clean apart from gitignored files.
+- After every milestone, merge, or serious or necessary task, update the README, `CHANGELOG.md`, the GitHub description and the topics too (Nihal's rule, 2026-11-01). Do not wait to be asked.
 - Do not change upstream files unless the task needs it. Keep Nihal's own work in `docs/my-setup/` and `.kiro/` where possible, so upstream merges stay easy.
 
 ## Secrets
