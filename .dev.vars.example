@@ -20,6 +20,9 @@ MODEL_API_KEY=""
 # router instead of openrouter.ai — e.g. FreeRouter:
 # OPENROUTER_BASE_URL="https://api.freerouter.com/v1"
 # with OPENROUTER_API_KEY set to your router key. Model ids stay vendor/model.
+# Optional: send every OpenRouter call to one model, for example a free one.
+# Changed by Nihal Mishra, 2026-11-01.
+# OPENROUTER_MODEL="google/gemma-4-26b-a4b-it:free"
 
 # ── Optional ──────────────────────────────────────────────────────────────────
 # Sandbox tools (shell, git, files). On Workers Paid, with the paid block in
