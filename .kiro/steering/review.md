@@ -8,7 +8,7 @@ CodeRabbit house rules live in `.coderabbit.yaml` at the repo root. Change them 
 1. The Linear issue exists, is In Progress, and has a "Done when" list. CodeRabbit reads the issue and checks the PR against it.
 2. The branch is `markeye-<n>`.
 3. `bun run check-types` and `bun run test` pass locally (apart from the 2 known load failures in MARKEYE-164).
-4. The PR title is short plain English. The PR body has What, Why, How it was tested, and `Fixes MARKEYE-<n>` or `Refs MARKEYE-<n>`.
+4. The PR title is short plain English and ends with `(MARKEYE-<n>)`. The PR body has What, Why, How it was tested, `Fixes MARKEYE-<n>` or `Refs MARKEYE-<n>`, and the issue URL `https://linear.app/markeye/issue/MARKEYE-<n>`. The "Linear issue linked" check fails without both.
 
 ## After opening a PR
 1. Wait for the CodeRabbit review (a few minutes). Read the walkthrough, the pre-merge checks and every inline comment. Read Copilot's comments too.

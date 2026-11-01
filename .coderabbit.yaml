@@ -111,11 +111,13 @@ reviews:
       mode: warning
     issue_assessment:
       mode: warning
+    # Custom checks on a private repo need the Team plan or above.
+    # The branch name is not visible to the check, so only the description is checked.
     custom_checks:
       - name: "Linear issue linked"
         mode: error
         instructions: >-
-          Pass if the PR description contains "Fixes MARKEYE-" or "Refs MARKEYE-" followed by a number, and the branch name is "markeye-" followed by the same number. Fail otherwise.
+          Pass if the PR description contains "Fixes MARKEYE-<number>" or "Refs MARKEYE-<number>", and also a Linear issue URL of the form "https://linear.app/markeye/issue/MARKEYE-<number>" with the same number. A platform-native Linear link to the same issue may stand in for the URL. Fail otherwise.
       - name: "No secrets committed"
         mode: error
         instructions: >-
@@ -133,6 +135,7 @@ chat:
   auto_reply: true
   art: false
   integrations:
+    # Linear needs the Essentials plan or above, and Linear connected in the CodeRabbit app.
     linear:
       usage: enabled
 
@@ -145,11 +148,14 @@ knowledge_base:
     scope: auto
   pull_requests:
     scope: auto
+  # Linear needs the Essentials plan or above, and Linear connected in the CodeRabbit app.
   linear:
     usage: enabled
     team_keys:
       - MARKEYE
   code_guidelines:
     enabled: true
+    # A plain string would scope the steering files to their own folder only.
     filePatterns:
-      - ".kiro/steering/**/*.md"
+      - files: ".kiro/steering/**/*.md"
+        applyTo: "src/**,web/**,scripts/**,test/**,drizzle/**,docs/**"
