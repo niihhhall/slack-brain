@@ -27,6 +27,14 @@
 - The worker applies D1 migrations on its first request (`src/db/migrate.ts`).
 - Setup page: `<PUBLIC_URL>/setup`. Health check: `<PUBLIC_URL>/health`.
 
+## Model and memory providers (decided 2026-11-01)
+| Stage | Models | Memory |
+|---|---|---|
+| Testing and development | OpenRouter free models (`OPENROUTER_MODEL`, now `nvidia/nemotron-3.5-super-vl:free`). 50 requests a day, 20 a minute | supermemory free plan ($5 of credit each month) |
+| Production and client projects | Fireworks.ai (Nihal has a key) | supermemory paid plan, one account per client |
+
+Fireworks is OpenAI compatible, so it should need config only, no code change: `OPENROUTER_API_KEY=<fireworks key>`, `OPENROUTER_BASE_URL=https://api.fireworks.ai/inference/v1`, `OPENROUTER_MODEL=accounts/fireworks/models/<model>`. Leave `MODEL_API_KEY` empty, because a Fireworks key has no prefix the brain recognises. Not tested yet.
+
 ## Free plan limits (Nihal uses the free plan)
 - 50 outbound calls per request, so long multi-step answers can get cut short.
 - No built-in container sandbox. Sandbox tools need `DAYTONA_API_KEY`.
