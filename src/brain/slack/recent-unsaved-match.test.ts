@@ -55,7 +55,8 @@ describe("matchTokens", () => {
 	})
 
 	it("keeps words in non-Latin scripts", () => {
-		expect(matchTokens("請求書 は 毎月 1日").has("請求書")).toBe(true)
+		// The word segmenter splits 請求書 into 請求 and 書; 請求 carries the match.
+		expect(matchTokens("請求書 は 毎月 1日").has("請求")).toBe(true)
 		expect(matchTokens("الفواتير الشهرية").has("الفواتير")).toBe(true)
 	})
 })
@@ -65,6 +66,14 @@ describe("rankRecentMessages in other scripts", () => {
 		const ranked = rankRecentMessages(
 			[msg("C1", "1700000002.000100", "決定 請求書 は 毎月 1日 に 送る")],
 			"請求書 は いつ",
+		)
+		expect(ranked).toHaveLength(1)
+	})
+
+	it("matches unspaced Japanese text", () => {
+		const ranked = rankRecentMessages(
+			[msg("C1", "1700000002.000100", "請求書は毎月1日に送る")],
+			"請求書はいつ",
 		)
 		expect(ranked).toHaveLength(1)
 	})

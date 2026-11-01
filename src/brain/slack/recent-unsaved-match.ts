@@ -102,21 +102,41 @@ const STOPWORDS = new Set([
 	"your",
 ])
 
+const wordSegmenter: Intl.Segmenter | undefined =
+	typeof Intl !== "undefined" && typeof Intl.Segmenter === "function"
+		? new Intl.Segmenter(undefined, { granularity: "word" })
+		: undefined
+
+/**
+ * Splits a non-ASCII run into words. Japanese and Chinese do not put spaces
+ * between words, so a run like 請求書はいつ is segmented. Without
+ * Intl.Segmenter the whole run stays one word.
+ */
+function segmentWords(run: string): string[] {
+	if (!wordSegmenter) return [run]
+	const words: string[] = []
+	for (const part of wordSegmenter.segment(run)) {
+		if (part.isWordLike) words.push(part.segment)
+	}
+	return words.length ? words : [run]
+}
+
 /**
  * Lowercase word stems used for matching, in any script. ASCII words need 3+
- * characters and skip stopwords; other scripts (Japanese, Arabic and so on)
- * need 2+, since their words are often short.
+ * characters and skip stopwords; words in other scripts (Japanese, Arabic and
+ * so on) are segmented and need 2+ characters, since they are often short.
  */
 export function matchTokens(text: string): Set<string> {
 	const tokens = new Set<string>()
 	for (const raw of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
-		const ascii = /^[a-z0-9]+$/.test(raw)
-		if (ascii) {
+		if (/^[a-z0-9]+$/.test(raw)) {
 			if (raw.length < 3 || STOPWORDS.has(raw)) continue
 			// Light stemming so "invoices" matches "invoice".
 			tokens.add(raw.length > 4 && raw.endsWith("s") ? raw.slice(0, -1) : raw)
-		} else if (Array.from(raw).length >= 2) {
-			tokens.add(raw)
+			continue
+		}
+		for (const word of segmentWords(raw)) {
+			if (Array.from(word).length >= 2) tokens.add(word)
 		}
 	}
 	return tokens

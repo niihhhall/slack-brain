@@ -4,6 +4,7 @@
 import type { SlackMemoryScope } from "../memory"
 import { resolveBrainReadContainerTags } from "../memory/read-scope"
 import type { CompanyBrainAgent } from "../turn/agent"
+import { lookupSlackConversationInfo } from "./client"
 import { ensureSlackEventStoreTables } from "./event-store"
 import { ensureSlackProfileCacheTable } from "./profile-cache"
 import {
@@ -18,15 +19,20 @@ import {
 
 /** Most messages read per readable channel before ranking. */
 const MAX_ROWS_PER_CHANNEL = 200
-/** Most channels with recent activity checked per search. */
-const MAX_CHANNELS = 100
+/** Most readable channels read per search. */
+const MAX_READABLE_CHANNELS = 100
+/** Most channels with recent activity looked at while finding readable ones. */
+const MAX_SCANNED_CHANNELS = 1000
 
 export type RecentUnsavedResult = {
 	messages: RecentChannelMessage[]
 	channelNames: Map<string, string>
-	/** Channels with recent activity left out because the asker may not read them. */
+	/** Channels left out because the asker may not read them. */
 	skippedChannels: number
 }
+
+/** Live privacy check for one channel: true private, false public, undefined unknown. */
+export type ChannelPrivacyCheck = (channelId: string) => Promise<boolean | undefined>
 
 /** Privacy from the channel cache; missing, failed or expired entries are unknown. */
 function channelPrivacy(
@@ -41,23 +47,38 @@ function channelPrivacy(
 	return info.is_private ? "private" : "public"
 }
 
+/** Default live check: Slack conversations.info with the workspace bot token. */
+function slackPrivacyCheck(botToken: string | undefined): ChannelPrivacyCheck {
+	return async (channelId) => {
+		if (!botToken) return undefined
+		const result = await lookupSlackConversationInfo(botToken, channelId)
+		return result.ok ? result.info.isPrivate : undefined
+	}
+}
+
 /**
  * Human messages from the last RECENT_UNSAVED_WINDOW_MS in channels the asker
  * may read (the same container tags memory search reads), ranked against the
- * query. Readability is checked per channel before any message is read, so
- * busy unreadable channels cannot crowd out readable ones. Never throws: on
- * any failure it returns no messages, so memory search keeps working.
+ * query. Access is checked per channel before any message is read, and
+ * channels are scanned in activity order until enough readable ones are
+ * found. Channels read through the shared brain (cached as public) are
+ * re-checked live with Slack before their messages are returned, so a stale
+ * cache can never expose a channel that became private. Never throws: on any
+ * failure it returns no messages, so memory search keeps working.
  */
-export function findRecentUnsavedMessages(
+export async function findRecentUnsavedMessages(
 	agent: CompanyBrainAgent,
 	args: {
 		teamId: string | undefined
+		botToken: string | undefined
 		query: string
 		scope: SlackMemoryScope | undefined
 		containerTagsOverride?: string[]
 		nowMs?: number
+		/** Override for tests; defaults to a live Slack lookup. */
+		checkPrivacy?: ChannelPrivacyCheck
 	},
-): RecentUnsavedResult {
+): Promise<RecentUnsavedResult> {
 	const empty: RecentUnsavedResult = {
 		messages: [],
 		channelNames: new Map(),
@@ -79,19 +100,25 @@ export function findRecentUnsavedMessages(
 
 		const channelIds = agent
 			.sql<{ channel_id: string }>`
-				SELECT DISTINCT channel_id FROM brain_slack_event
+				SELECT channel_id FROM brain_slack_event
 				WHERE team_id = ${args.teamId}
 					AND received_at >= ${sinceMs}
 					AND channel_id NOT LIKE 'D%'
-				LIMIT ${MAX_CHANNELS}
+				GROUP BY channel_id
+				ORDER BY MAX(received_at) DESC
+				LIMIT ${MAX_SCANNED_CHANNELS}
 			`
 			.map((row) => row.channel_id)
 		if (channelIds.length === 0) return empty
 
 		let skippedChannels = 0
+		let readableChannels = 0
 		const channelNames = new Map<string, string>()
+		/** Channels readable only because the cache says public; re-checked live. */
+		const viaPublicCache = new Set<string>()
 		const candidates: RecentChannelMessage[] = []
 		for (const channelId of channelIds) {
+			if (readableChannels >= MAX_READABLE_CHANNELS) break
 			const info = agent.sql<{
 				name: string | null
 				is_private: number | null
@@ -106,6 +133,8 @@ export function findRecentUnsavedMessages(
 				skippedChannels += 1
 				continue
 			}
+			readableChannels += 1
+			if (!access.privateChannelIds.has(channelId)) viaPublicCache.add(channelId)
 			if (info?.name) channelNames.set(channelId, info.name)
 			const rows = agent.sql<{
 				event_ts: string
@@ -137,11 +166,30 @@ export function findRecentUnsavedMessages(
 				})
 			}
 		}
-		return {
-			messages: rankRecentMessages(candidates, args.query, RECENT_UNSAVED_LIMIT),
-			channelNames,
-			skippedChannels,
-		}
+
+		const ranked = rankRecentMessages(candidates, args.query, RECENT_UNSAVED_LIMIT)
+		// Re-check, live, every public-cache channel that made it into the result.
+		const checkPrivacy = args.checkPrivacy ?? slackPrivacyCheck(args.botToken)
+		const toCheck = [...new Set(ranked.map((m) => m.channelId))].filter((id) =>
+			viaPublicCache.has(id),
+		)
+		const confirmedPublic = new Set<string>()
+		await Promise.all(
+			toCheck.map(async (channelId) => {
+				try {
+					if ((await checkPrivacy(channelId)) === false) {
+						confirmedPublic.add(channelId)
+					}
+				} catch {
+					// Unknown privacy: leave the channel out.
+				}
+			}),
+		)
+		const messages = ranked.filter(
+			(m) => !viaPublicCache.has(m.channelId) || confirmedPublic.has(m.channelId),
+		)
+		skippedChannels += toCheck.length - confirmedPublic.size
+		return { messages, channelNames, skippedChannels }
 	} catch (error) {
 		console.warn("[company-brain] recent unsaved lookup failed:", error)
 		return empty

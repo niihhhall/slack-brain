@@ -315,8 +315,9 @@ export async function assembleTurnTools(
 			})
 			// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-169): add channel
 			// messages not saved to memory yet, under the same read scope.
-			const recent = findRecentUnsavedMessages(agent, {
+			const recent = await findRecentUnsavedMessages(agent, {
 				teamId: slackLookup?.teamId,
+				botToken: slackLookup?.botToken,
 				query,
 				scope: slackLookup?.memoryScope,
 				containerTagsOverride: slackLookup?.memoryContainerTags,
