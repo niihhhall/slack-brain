@@ -45,7 +45,7 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 | `/health`, `/setup` and `/` load on localhost | Pass (D1 migration applied on first request) |
 | `/health` and `/setup` load over the tunnel | Pass |
 | Bot replies to DM and mention | DM pass (2026-11-01). Mention not run. Note: the cost log line says `grok-4.5` with an estimate, but the real call goes to `OPENROUTER_MODEL` and OpenRouter shows 0 USD |
-| Memory recall of an older decision | Not run |
+| Memory recall of an older decision | Try 1 too early (asked 2 min after the post, saved at about 3 min). Try 2 pending |
 | Private channel content stays private | Not run |
 | Tool actions from Slack | Not run |
 
@@ -56,6 +56,10 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 - Installed: Bun 1.4.3, Node 24.12.0, Git 2.51, GitHub CLI 2.82, cloudflared 2026.10.3.
 - Not installed: Docker (not needed on the free plan).
 - Upstream base commit: `ef8a45e` (supermemoryai/company-brain main).
+
+## Decisions
+- 2026-11-01: The supermemory account is shared with Nihal's other projects. The shared container `sm_org_shared` already holds LinkedIn outreach, lead and Airtable approval memories (likely from yc-outreach). Nihal decided to keep it as is. Everyone in the Markeye Slack can see them through the bot. Do not delete them without his clear yes. Revisit before any client install (clients get their own supermemory account).
+- 2026-11-01: Channel memories save about 3 minutes after the last channel message (`OBSERVE_DELAY_SECONDS` in `src/brain/slack/channel-observe.ts`), then supermemory needs 1 to 2 minutes to process. Wait at least 5 minutes before a memory recall test.
 
 ## Waiting on Nihal
 - Pick a backup free model if Gemma stays rate limited, or add a free Google AI Studio key in OpenRouter integrations.
