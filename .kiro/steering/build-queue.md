@@ -17,6 +17,7 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | MARKEYE-159 | Run locally with a Cloudflare tunnel | Done (quick tunnel, `PUBLIC_URL` set, manifest has full URLs) |
 | MARKEYE-160 | Create Slack sandbox and Slack app, install the bot | Done: installed in the Markeye workspace (Nihal's own, not a sandbox). Home channel created, greeting DM sent, dashboard loads |
 | MARKEYE-161 | First real test: answers, memory and privacy | In progress. DM 1 failed: Gemma 26B free rate limited (429). Switched to `nvidia/nemotron-3.5-super-vl:free`. DM 2 ("heey") PASS: reply in 10s, OpenRouter spend 0 USD. Tunnel now `boutique-examples-tells-revenues`, Slack manifest updated. Next: memory and privacy checks |
+| MARKEYE-169 | Recall new channel facts within 30 seconds (Fix A: `CHANNEL_OBSERVE_DELAY_SECONDS` default 20. Fix B: search unsaved recent messages with the same privacy scope) | In Progress: plan shown to Nihal, waiting for go |
 | MARKEYE-168 | Memory latency: `dreaming: "instant"` is never sent to supermemory (default `dynamic` batches for minutes) | Done: PR #3 merged. Live SDK check: searchable in 25s (was more than 16 min). Slack check is memory test try 3 |
 | MARKEYE-167 | Shared memory settings rejected (entityContext over 1500 chars) | Done: PR #2 merged (0639c16). Log check for no supermemory 400 on the next Slack message |
 | MARKEYE-162 | Connect tools (Linear, GitHub, Google) and test actions | Todo |
