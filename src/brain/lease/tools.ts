@@ -23,6 +23,8 @@ import {
 	type LeaseRequest,
 	MAX_LEASE_OWNER_FANOUT,
 } from "./types"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../config/brand"
 
 export type LeaseToolContext = {
 	orgId: string
@@ -282,7 +284,7 @@ export async function requestAccessLease(
 			ownersFound,
 			fanoutCount: 0,
 			capped: false,
-			message: `Nobody in this Company Brain organization has an active personal ${serverName} MCP connection.`,
+			message: `Nobody in this ${PRODUCT_NAME} organization has an active personal ${serverName} MCP connection.`,
 		}
 	}
 

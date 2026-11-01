@@ -5,6 +5,8 @@ import {
 	TEAM_INVITE_SEND_ACTION_ID,
 } from "../constants"
 import type { SlackMember } from "./client"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../config/brand"
 
 export const TEAM_INVITE_CARD_FALLBACK = "Bring your team in"
 export const AUTOMATIC_TEAM_INVITE_FALLBACK = "Adding your workspace members"
@@ -73,7 +75,7 @@ export function automaticTeamInviteProgressBlocks(args: {
 			type: "section",
 			text: {
 				type: "mrkdwn",
-				text: "*Adding your workspace to Company Brain* 👥\nFull members are being provisioned, invited to #company-brain, and sent a personal introduction. Guests and external members are excluded.",
+				text: `*Adding your workspace to ${PRODUCT_NAME}* 👥\nFull members are being provisioned, invited to #company-brain, and sent a personal introduction. Guests and external members are excluded.`,
 			},
 		},
 		{

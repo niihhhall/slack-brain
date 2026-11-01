@@ -1,3 +1,4 @@
+<!-- Changed by Nihal Mishra, 2026-11-01 (MARKEYE-171, MARKEYE-172): rewritten for Slack Brain by Markeye. Original README by supermemory. -->
 <h1 align="center">Slack Brain</h1>
 
 <p align="center">
@@ -127,7 +128,7 @@ Today: 14 test files pass with 64 tests. 2 older test files do not load yet (tra
 |---|---|
 | M1 Use it: run it, test it, use it daily at Markeye | In progress |
 | M2 Build for ourselves: changes from what M1 teaches us | Next |
-| M3 Deploy on Cloudflare: go live, production models, our own branding in Slack | Planned |
+| M3 Deploy on Cloudflare: go live, production models, our own branding in Slack | Started: the bot is named Slack Brain in Slack, with a placeholder icon |
 
 Slack Brain is Slack only. A separate product for Discord, **Discord Brain**, will start later in its own repo, copied from Slack Brain once it is live.
 

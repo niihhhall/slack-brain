@@ -2,6 +2,9 @@ import { db, eq } from "@repo/db"
 import { organization } from "@repo/db/schema/auth"
 import { isCompanyBrainOrg } from "@repo/lib/features"
 import { decryptToken } from "@/lib/crypto"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): greetings use the product
+// name from src/config/brand.ts instead of "Supermemory".
+import { PRODUCT_ACCOUNT_LABEL, PRODUCT_NAME } from "../../config/brand"
 import {
 	getSlackUserInfo,
 	lookupSlackUserByEmail,
@@ -36,21 +39,21 @@ export function installGreeting(parts: InstallGreetingParts = {}): string {
 	const lines = [
 		`${hi} thanks for bringing me on. 👋`,
 		"",
-		"I'm *Supermemory*, your company's brain. I keep track of what your team ships, decides, and discusses, so nobody has to dig for it.",
+		`I'm *${PRODUCT_NAME}*, your company's brain. I keep track of what your team ships, decides, and discusses, so nobody has to dig for it.`,
 		"",
 		"*Three ways to work with me*",
 		"",
 		"💬  *DM me here*",
 		"Ask me anything, like a teammate who's read everything.",
 		"",
-		"📣  *@Supermemory in any channel*",
+		`📣  *@${PRODUCT_NAME} in any channel*`,
 		"Mention me and I'll jump in with the whole thread as context.",
 		"",
 		"🔌  *Connect your tools*",
 		"Linear, Notion, GitHub, Gmail and more, so I can answer from those too.",
 		"",
 		`📨  *Your team is joining ${home}*`,
-		`I'm adding every full workspace member to ${home}, creating their Supermemory account, and sending each person a welcome DM. Guests and external members are excluded.`,
+		`I'm adding every full workspace member to ${home}, creating their ${PRODUCT_ACCOUNT_LABEL}, and sending each person a welcome DM. Guests and external members are excluded.`,
 		"",
 		`🔍  I'm reading up on ${subject} right now. I'll post what I learn in ${home} shortly.`,
 		"",
@@ -82,7 +85,7 @@ export function memberGreeting(
 ): string {
 	const hi = firstName ? `Hey ${firstName},` : "Hey,"
 	const place = org ? ` to *${org}*` : ""
-	return `${hi} welcome${place}. I'm Supermemory, I keep track of what the team's working on. Need to get up to speed? Just ask me anything.`
+	return `${hi} welcome${place}. I'm ${PRODUCT_NAME}, I keep track of what the team's working on. Need to get up to speed? Just ask me anything.`
 }
 
 export async function orgWithBrain(

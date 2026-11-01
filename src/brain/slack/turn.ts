@@ -76,6 +76,8 @@ import {
 	formatSlackTsHuman,
 	type SlackLookupContext,
 } from "./channel-lookup"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_ACCOUNT_LABEL } from "../../config/brand"
 import {
 	canUseAnswerFallback,
 	type PassiveInvestigationClaim,
@@ -3143,7 +3145,7 @@ async function runSlackTurnInner(
 			}
 		} else if (connectSlugs.length) {
 			reply =
-				"You'll need a Supermemory account linked to this workspace before I can connect apps for you. Ask an admin to add you, then try again."
+				`You'll need a ${PRODUCT_ACCOUNT_LABEL} linked to this workspace before I can connect apps for you. Ask an admin to add you, then try again.`
 		}
 	} catch (err) {
 		retainAbandoned(compute, (promise) => brainAgent(agent).waitUntil(promise))

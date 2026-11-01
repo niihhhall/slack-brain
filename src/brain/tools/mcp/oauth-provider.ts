@@ -10,6 +10,8 @@ import { decryptToken, encryptToken } from "@/lib/crypto"
 import { getPreregisteredClient, getRemoteCatalogEntry } from "./catalog"
 import type { McpConnectionRow } from "./store"
 import { saveConnectionTokens } from "./store"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../../config/brand"
 
 // Thrown when a runtime (agent) connection needs the user to re-auth in a browser.
 // The agent must never redirect mid-turn; surface "reconnect" instead.
@@ -25,7 +27,7 @@ function clientMetadata(
 	scope?: string,
 ): OAuthClientMetadata {
 	return {
-		client_name: "Supermemory Company Brain",
+		client_name: PRODUCT_NAME,
 		redirect_uris: [callbackUrl],
 		grant_types: ["authorization_code", "refresh_token"],
 		response_types: ["code"],

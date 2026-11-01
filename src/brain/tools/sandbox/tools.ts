@@ -22,6 +22,8 @@ import {
 	saveSandboxSession,
 	touchSandboxSession,
 } from "./sessions"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../../config/brand"
 
 export type CreateSandboxToolsArgs = {
 	env: Env
@@ -322,7 +324,7 @@ export function createSandboxTools(args: CreateSandboxToolsArgs): ToolSet {
 					if (!upload.ok) {
 						const scopeHint =
 							upload.error === "missing_scope"
-								? " Reinstall Company Brain to grant files:write."
+								? ` Reinstall ${PRODUCT_NAME} to grant files:write.`
 								: ""
 						throw new SlackArtifactUploadError(
 							`Created ${filename}, but Slack could not upload it (${upload.stage}: ${upload.error}).${scopeHint}`,

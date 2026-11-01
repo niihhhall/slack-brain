@@ -21,6 +21,9 @@ import {
 } from "./client"
 import { postSlackFarewell } from "./farewell"
 import { companyBrainDisconnectMessage } from "./home-welcome"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in the
+// membership message.
+import { PRODUCT_ACCOUNT_LABEL } from "../../config/brand"
 
 export type SlackMemberLookup = "found" | "no_slack_email" | "not_in_org"
 export type SlackActorLookup =
@@ -105,7 +108,7 @@ export function formatSlackOrgMemberDenial(args: {
 	const orgName = slackDisplayValue(args.orgName)
 	const orgLabel = orgName ?? "this organization"
 	const adminLabel = orgName ? `a ${orgName} admin` : "an organization admin"
-	return `${greeting} I couldn't verify your ${orgLabel} membership using your Slack email. If you already have access through another email, verify your Supermemory account. Otherwise, ask ${adminLabel} to invite you.`
+	return `${greeting} I couldn't verify your ${orgLabel} membership using your Slack email. If you already have access through another email, verify your ${PRODUCT_ACCOUNT_LABEL}. Otherwise, ask ${adminLabel} to invite you.`
 }
 
 // Map a Slack member's email to their Supermemory user + admin role for connection scoping.

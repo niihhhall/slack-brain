@@ -1,5 +1,7 @@
 import { BRAIN_TAG_LABELS_METADATA_KEY } from "@/lib/memory-entry-metadata"
 import type { BrainMemory } from "./memories"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../config/brand"
 
 export type MemoryExportSection = {
 	heading: string
@@ -41,8 +43,8 @@ export function memoriesToMarkdown(params: {
 		0,
 	)
 	const title = params.orgName?.trim()
-		? `# What Company Brain remembers about ${params.orgName.trim()}`
-		: "# What Company Brain remembers"
+		? `# What ${PRODUCT_NAME} remembers about ${params.orgName.trim()}`
+		: `# What ${PRODUCT_NAME} remembers`
 	const lines = [
 		title,
 		"",

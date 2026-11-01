@@ -1,3 +1,7 @@
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name on the
+// setup page and in the downloaded icon file name.
+import { PRODUCT_NAME } from "../config/brand"
+
 type PageParams = {
 	origin: string
 	databaseReady: boolean
@@ -80,7 +84,7 @@ function slackAppBody(params: PageParams): string {
 	const manifestUrl = `https://api.slack.com/apps?new_app=1&manifest_json=${encodeURIComponent(JSON.stringify(params.manifest))}`
 	return `<ol>
 		<li><a class="btn" href="${escapeHtml(manifestUrl)}" target="_blank" rel="noreferrer">Create the Slack app</a><br>This opens Slack with the app already filled in for this deployment. Pick your workspace, then click <strong>Next</strong> and <strong>Create</strong>.</li>
-		<li>In the app Slack just created, stay on <strong>Basic Information</strong>. Scroll down to <strong>Display Information</strong> and upload the app icon, so the bot has its face in Slack: <a class="icon-download" href="/slack-icon.png" download="supermemory-company-brain.png"><img src="/slack-icon.png" alt="" width="40" height="40">Download the icon</a> Then click <strong>Save Changes</strong>.</li>
+		<li>In the app Slack just created, stay on <strong>Basic Information</strong>. Scroll down to <strong>Display Information</strong> and upload the app icon, so the bot has its face in Slack: <a class="icon-download" href="/slack-brain-icon.png" download="slack-brain.png"><img src="/slack-brain-icon.png" alt="" width="40" height="40">Download the icon</a> Then click <strong>Save Changes</strong>.</li>
 		<li>Scroll back up to <strong>App Credentials</strong> and copy the three values below into this form.</li>
 	</ol>
 	<p class="warn">Don't click <em>Install to Workspace</em> in Slack. You'll install from this page in step 4, which is how the brain learns about your workspace and sets itself up.</p>
@@ -150,7 +154,7 @@ export function setupPage(params: PageParams): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Company Brain setup</title>
+<title>${PRODUCT_NAME} setup</title>
 <style>
 	:root { color-scheme: light dark; --bg:#fbfbfa; --fg:#1a1a18; --muted:#6b6b66; --line:#e4e4e0; --accent:#000b36; --ok:#2f9e5f; --warn:#b4541a; }
 	@media (prefers-color-scheme: dark) { :root { --bg:#111110; --fg:#f2f2ef; --muted:#9a9a93; --line:#2a2a28; --accent:#c9d1ff; --ok:#4cc38a; --warn:#f0a36a; } }
@@ -196,7 +200,7 @@ export function setupPage(params: PageParams): string {
 </head>
 <body>
 <main>
-	<h1>Set up Company Brain</h1>
+	<h1>Set up ${PRODUCT_NAME}</h1>
 	<p class="sub">${escapeHtml(params.origin)}</p>
 	${databaseBanner(params)}
 	${step(

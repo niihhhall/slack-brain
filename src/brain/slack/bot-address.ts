@@ -1,4 +1,5 @@
 import { decryptToken } from "@/lib/crypto"
+import { PRODUCT_ALIAS } from "../../config/brand"
 import { cleanMention } from "../prompt/build"
 import {
 	buildSlackBotIdentity,
@@ -6,11 +7,21 @@ import {
 	type SlackBotIdentity,
 } from "./client"
 
-const PRODUCT_ALIASES = [
-	"supermemory",
-	"company brain",
-	"company-brain",
-] as const
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): "slack brain" is the
+// product name now (PRODUCT_ALIAS from src/config/brand.ts, so a rebrand is
+// picked up even when a workspace still has cached aliases). The old names stay
+// so people used to them still reach the bot.
+const PRODUCT_ALIASES: ReadonlyArray<string> = [
+	...new Set([
+		PRODUCT_ALIAS,
+		PRODUCT_ALIAS.replace(/\s+/g, "-"),
+		"slack brain",
+		"slack-brain",
+		"supermemory",
+		"company brain",
+		"company-brain",
+	]),
+]
 const ALIAS_CACHE_TTL_SECONDS = 60 * 60 * 24
 const DIRECT_GREETING_PREFIX =
 	"(?:(?:hey|hi|hello|yo)(?:\\s+there)?[\\s,!:;-]+)?"
@@ -72,7 +83,7 @@ export async function resolveBotAddressAliases(
 				const parsed = JSON.parse(cached) as string[]
 				if (Array.isArray(parsed) && parsed.length) {
 					// Product aliases are code-level guarantees; an older 24h cache entry
-					// must not delay a newly-added wake name such as "Supermemory".
+					// must not delay a newly-added wake name such as "Slack Brain".
 					return [...new Set([...PRODUCT_ALIASES, ...parsed])]
 				}
 			} catch {

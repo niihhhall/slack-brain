@@ -6,6 +6,8 @@ import { ROLE_MEMBER, ROLE_OWNER } from "@repo/lib/permissions"
 import { slackCredentials } from "../setup/config-store"
 import type { AppContext } from "@/types"
 import { endSession, startSession } from "./session"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../config/brand"
 
 const STATE_TTL_SECONDS = 600
 
@@ -188,7 +190,7 @@ export const authRoutes = new Hono<AppContext>()
 		if (!claimed) return refuse("Couldn't create the organization.", 409)
 		if (claimed.teamId && claimed.teamId !== teamId) {
 			return refuse(
-				`This Company Brain belongs to another Slack workspace. Sign in with your account on that workspace.`,
+				`This ${PRODUCT_NAME} belongs to another Slack workspace. Sign in with your account on that workspace.`,
 			)
 		}
 
