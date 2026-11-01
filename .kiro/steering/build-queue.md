@@ -11,13 +11,18 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | Issue | Task | Status |
 |---|---|---|
 | MARKEYE-156 | Repo setup: private copy, steering files, setup docs | Done |
-| MARKEYE-157 | Install dependencies and pass type check and tests | Next |
-| MARKEYE-158 | Get keys: supermemory and one AI model key | Waiting on Nihal |
+| MARKEYE-157 | Install dependencies and pass type check and tests | Done (2 test files fail to load, see MARKEYE-164) |
+| MARKEYE-158 | Get keys: supermemory and one AI model key | Next, waiting on Nihal |
 | MARKEYE-159 | Run locally with a Cloudflare tunnel | Todo |
 | MARKEYE-160 | Create Slack sandbox and Slack app, install the bot | Todo |
 | MARKEYE-161 | First real test: answers, memory and privacy | Todo |
 | MARKEYE-162 | Connect tools (Linear, GitHub, Google) and test actions | Todo |
 | MARKEYE-163 | Use it daily for 2 to 4 weeks and log learnings | Todo |
+
+## Backlog
+| Issue | Task | Status |
+|---|---|---|
+| MARKEYE-164 | Fix 2 test files that fail to load (missing Vitest config) | Backlog, low priority, discovered |
 
 ## M2 Build for myself
 No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
@@ -30,9 +35,10 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 ## Tests
 | Test | Status |
 |---|---|
-| `bun install` | Not run |
-| `bun run check-types` | Not run |
-| `bun run test` (12 test files) | Not run |
+| `bun install` | Pass (559 packages, about 6 minutes) |
+| `bun run check-types` | Pass |
+| `bun run build` (dry run) | Pass |
+| `bun run test` (12 test files) | 10 files pass (34 tests). 2 files fail to load: `catalog.test.ts` and `quickjs-executor.test.ts` (MARKEYE-164) |
 | `/health` and `/setup` load over the tunnel | Not run |
 | Bot replies to DM and mention | Not run |
 | Memory recall of an older decision | Not run |
