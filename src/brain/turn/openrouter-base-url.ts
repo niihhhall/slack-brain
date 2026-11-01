@@ -12,3 +12,14 @@ export function openRouterBaseUrl(env?: Pick<Env, "OPENROUTER_BASE_URL">): strin
 	if (override) return override.replace(/\/+$/, "")
 	return DEFAULT_OPENROUTER_BASE_URL
 }
+
+/**
+ * Model id for every OpenRouter-compatible call, when OPENROUTER_MODEL is set
+ * (e.g. "google/gemma-4-26b-a4b-it:free"). Unset or blank keeps the per-model
+ * `vendor/model` ids. Changed by Nihal Mishra, 2026-11-01.
+ */
+export function openRouterModelOverride(
+	env?: Pick<Env, "OPENROUTER_MODEL">,
+): string | undefined {
+	return env?.OPENROUTER_MODEL?.trim() || undefined
+}

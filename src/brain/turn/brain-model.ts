@@ -15,7 +15,7 @@ import { brainFallbackModelFor } from "./model-profile"
 // Sentinel the gateway swaps for its stored provider key (BYOK).
 const GATEWAY_INJECTED_KEY = "CF_TEMP_TOKEN"
 
-import { openRouterBaseUrl } from "./openrouter-base-url"
+import { openRouterBaseUrl, openRouterModelOverride } from "./openrouter-base-url"
 
 const OPENROUTER_VENDOR: Record<SupportedModelProvider, string> = {
 	anthropic: "anthropic",
@@ -71,13 +71,14 @@ export function openRouterModelId(modelName: SupportedModel): string {
 	return `${OPENROUTER_VENDOR[provider]}/${canonicalName ?? modelName}`
 }
 
+// OPENROUTER_MODEL pins one model for every call. Changed by Nihal Mishra, 2026-11-01.
 function openRouterModel(modelName: SupportedModel, apiKey: string, env: Env) {
 	return createOpenAI({
 		name: "openrouter",
 		apiKey,
 		baseURL: openRouterBaseUrl(env),
 		headers: { "X-Title": "Company Brain" },
-	}).chat(openRouterModelId(modelName))
+	}).chat(openRouterModelOverride(env) ?? openRouterModelId(modelName))
 }
 
 function resolveModel(modelName: SupportedModel, env: Env): SupportedModel {
