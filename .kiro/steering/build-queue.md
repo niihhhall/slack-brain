@@ -17,7 +17,7 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | MARKEYE-159 | Run locally with a Cloudflare tunnel | Done (quick tunnel, `PUBLIC_URL` set, manifest has full URLs) |
 | MARKEYE-160 | Create Slack sandbox and Slack app, install the bot | Done: installed in the Markeye workspace (Nihal's own, not a sandbox). Home channel created, greeting DM sent, dashboard loads |
 | MARKEYE-161 | First real test: answers, memory and privacy | In progress. DM 1 failed: Gemma 26B free rate limited (429). Switched to `nvidia/nemotron-3.5-super-vl:free`. DM 2 ("heey") PASS: reply in 10s, OpenRouter spend 0 USD. Tunnel now `boutique-examples-tells-revenues`, Slack manifest updated. Next: memory and privacy checks |
-| MARKEYE-167 | Shared memory settings rejected (entityContext over 1500 chars) | Todo, discovered. Replies work, shared memory gets no instructions |
+| MARKEYE-167 | Shared memory settings rejected (entityContext over 1500 chars) | In Review: PR #2. CodeRabbit round 1: 1 finding fixed. Round 2: clean. Waiting for merge ok. Then restart the app and check the log has no 400 error |
 | MARKEYE-162 | Connect tools (Linear, GitHub, Google) and test actions | Todo |
 | MARKEYE-163 | Use it daily for 2 to 4 weeks and log learnings | Todo |
 
