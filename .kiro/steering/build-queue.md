@@ -21,6 +21,7 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | MARKEYE-168 | Memory latency: `dreaming: "instant"` is never sent to supermemory (default `dynamic` batches for minutes) | Done: PR #3 merged. Live SDK check: searchable in 25s (was more than 16 min). Slack check is memory test try 3 |
 | MARKEYE-167 | Shared memory settings rejected (entityContext over 1500 chars) | Done: PR #2 merged (0639c16). Log check for no supermemory 400 on the next Slack message |
 | MARKEYE-170 | CodeRabbit house rules (`.coderabbit.yaml`), Linear link and review routine (`review.md`) | PR #5 merged (08bf48b). Linear connected in CodeRabbit (Nihal, 2026-11-01). Copilot removed as reviewer (Nihal, 2026-11-01). `review.md` now has a 4 round limit, safe merge steps and one session per repo. Done: `@coderabbitai configuration` on PR #4 shows `.coderabbit.yaml` in use (assertive, en-GB). Follow up: CodeRabbit strips `<...>` placeholders in path instructions, reword later |
+| MARKEYE-171 | Rewrite README, About text and topics; add CONTRIBUTING, CHANGELOG, PR template | Done (16fbe00). Standing rule: update README, CHANGELOG, description and topics after every milestone, merge or serious task |
 | MARKEYE-162 | Connect tools (Linear, GitHub, Google) and test actions | Todo |
 | MARKEYE-163 | Use it daily for 2 to 4 weeks and log learnings | Todo |
 
@@ -28,6 +29,7 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | Issue | Task | Status |
 |---|---|---|
 | MARKEYE-164 | Fix 2 test files that fail to load (missing Vitest config) | Backlog, low priority, discovered |
+| MARKEYE-172 | Rename the Slack bot from "Supermemory Company Brain" to "Company Brain" (manifest, greeting, icon) | Backlog, discovered |
 | MARKEYE-166 | Empty `PUBLIC_URL` gives a broken Slack manifest | Backlog, low priority, discovered. Workaround: set `PUBLIC_URL` first |
 
 ## M2 Build for myself
