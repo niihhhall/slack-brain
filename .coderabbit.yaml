@@ -139,6 +139,7 @@ chat:
     linear:
       usage: enabled
 
+# Knowledge Base features need the Essentials plan or above on this private repo.
 knowledge_base:
   web_search:
     enabled: true
