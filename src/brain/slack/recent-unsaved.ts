@@ -10,6 +10,7 @@ import { ensureSlackProfileCacheTable } from "./profile-cache"
 import {
 	type ChannelPrivacy,
 	canReadChannel,
+	mayBeMissingFromMemory,
 	RECENT_UNSAVED_LIMIT,
 	RECENT_UNSAVED_WINDOW_MS,
 	type RecentChannelMessage,
@@ -59,14 +60,16 @@ export function findRecentUnsavedMessages(
 		ensureSlackEventStoreTables(agent)
 		ensureChannelObserveTables(agent)
 		ensureSlackProfileCacheTable(agent)
-		const sinceMs = (args.nowMs ?? Date.now()) - RECENT_UNSAVED_WINDOW_MS
+		const nowMs = args.nowMs ?? Date.now()
+		const sinceMs = nowMs - RECENT_UNSAVED_WINDOW_MS
 		const rows = agent.sql<{
 			channel_id: string
 			event_ts: string
 			user_id: string
 			text: string
+			received_at: number
 		}>`
-			SELECT channel_id, event_ts, user_id, text
+			SELECT channel_id, event_ts, user_id, text, received_at
 			FROM brain_slack_event
 			WHERE team_id = ${args.teamId}
 				AND received_at >= ${sinceMs}
@@ -124,8 +127,16 @@ export function findRecentUnsavedMessages(
 				skippedChannels += 1
 				continue
 			}
-			// Saved already: memory search covers it.
-			if (row.event_ts <= (cursors.get(row.channel_id) ?? "")) continue
+			// Saved and searchable by now: memory search covers it.
+			if (
+				!mayBeMissingFromMemory(
+					{ ts: row.event_ts, receivedAtMs: row.received_at },
+					cursors.get(row.channel_id) ?? "",
+					nowMs,
+				)
+			) {
+				continue
+			}
 			candidates.push({
 				channelId: row.channel_id,
 				ts: row.event_ts,

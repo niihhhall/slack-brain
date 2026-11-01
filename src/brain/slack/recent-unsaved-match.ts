@@ -10,6 +10,25 @@ const PRIVATE_CHANNEL_TAG_PREFIX = "slack_channel_"
 export const RECENT_UNSAVED_WINDOW_MS = 30 * 60 * 1000
 /** Most unsaved messages added to one search result. */
 export const RECENT_UNSAVED_LIMIT = 15
+/**
+ * Messages this recent are included even after channel-observe saved them:
+ * supermemory needs up to about a minute after the save before a memory is
+ * searchable, and this covers that gap.
+ */
+export const RECENT_ALWAYS_INCLUDE_MS = 5 * 60 * 1000
+
+/**
+ * True when a message may be missing from memory search: newer than the
+ * channel's observe cursor, or received within RECENT_ALWAYS_INCLUDE_MS.
+ */
+export function mayBeMissingFromMemory(
+	message: { ts: string; receivedAtMs: number },
+	cursorTs: string,
+	nowMs: number,
+): boolean {
+	if (message.ts > cursorTs) return true
+	return nowMs - message.receivedAtMs <= RECENT_ALWAYS_INCLUDE_MS
+}
 
 export type RecentChannelMessage = {
 	channelId: string

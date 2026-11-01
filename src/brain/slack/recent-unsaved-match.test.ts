@@ -4,6 +4,7 @@ import {
 	canReadChannel,
 	formatRecentUnsaved,
 	matchTokens,
+	mayBeMissingFromMemory,
 	rankRecentMessages,
 	readableChannelAccess,
 	type RecentChannelMessage,
@@ -43,6 +44,39 @@ describe("readableChannelAccess and canReadChannel", () => {
 	it("an empty read surface reads nothing", () => {
 		const access = readableChannelAccess([])
 		expect(canReadChannel("CPUB", "public", access)).toBe(false)
+	})
+})
+
+describe("mayBeMissingFromMemory", () => {
+	const now = 1_700_000_600_000
+	it("includes messages newer than the observe cursor", () => {
+		expect(
+			mayBeMissingFromMemory(
+				{ ts: "1700000500.000100", receivedAtMs: now - 60 * 60 * 1000 },
+				"1700000400.000100",
+				now,
+			),
+		).toBe(true)
+	})
+
+	it("includes saved messages received in the last 5 minutes", () => {
+		expect(
+			mayBeMissingFromMemory(
+				{ ts: "1700000400.000100", receivedAtMs: now - 60 * 1000 },
+				"1700000500.000100",
+				now,
+			),
+		).toBe(true)
+	})
+
+	it("skips saved messages older than 5 minutes", () => {
+		expect(
+			mayBeMissingFromMemory(
+				{ ts: "1700000000.000100", receivedAtMs: now - 6 * 60 * 1000 },
+				"1700000500.000100",
+				now,
+			),
+		).toBe(false)
 	})
 })
 
