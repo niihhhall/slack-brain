@@ -1,3 +1,4 @@
+<!-- Changed by Nihal Mishra, 2026-11-01 (MARKEYE-171, MARKEYE-172): rewritten for Slack Brain by Markeye. Original README by supermemory. -->
 <h1 align="center">Slack Brain</h1>
 
 <p align="center">

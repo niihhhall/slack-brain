@@ -11,12 +11,12 @@ export const PRODUCT_ACCOUNT_LABEL = `${PRODUCT_NAME} account`
 export const PRODUCT_ALIAS = PRODUCT_NAME.trim().toLowerCase()
 
 /**
- * Product icon served by this deployment (`web/public/slack-icon.png`), or
+ * Product icon served by this deployment (`web/public/slack-brain-icon.png`), or
  * undefined when the public URL is not known yet.
  */
 export function productIconUrl(publicUrl: string | undefined): string | undefined {
 	const base = publicUrl?.trim().replace(/\/+$/, "")
-	return base ? `${base}/slack-icon.png` : undefined
+	return base ? `${base}/slack-brain-icon.png` : undefined
 }
 
 /** This deployment's setup page, or undefined when the public URL is not known yet. */

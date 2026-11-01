@@ -692,7 +692,7 @@ export type SlackApprovalCard = {
 }
 
 // Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): approval cards fall back to
-// this deployment's own icon (web/public/slack-icon.png), not the supermemory logo.
+// this deployment's own icon (web/public/slack-brain-icon.png), not the supermemory logo.
 function brainLogoUrl(): string | undefined {
 	return productIconUrl(getConfig().publicUrl)
 }
