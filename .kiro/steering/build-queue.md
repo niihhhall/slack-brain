@@ -16,7 +16,8 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | MARKEYE-165 | Let the brain use a free OpenRouter model (`google/gemma-4-26b-a4b-it:free`) | Done: PR #1 merged (680bd49). CodeRabbit: 1 nitpick fixed, then clean. Live reply from the free model to be checked in MARKEYE-161. `OPENROUTER_MODEL` set in `.dev.vars`. Free model returned 429 (shared upstream limit) on 2 test calls |
 | MARKEYE-159 | Run locally with a Cloudflare tunnel | Done (quick tunnel, `PUBLIC_URL` set, manifest has full URLs) |
 | MARKEYE-160 | Create Slack sandbox and Slack app, install the bot | Done: installed in the Markeye workspace (Nihal's own, not a sandbox). Home channel created, greeting DM sent, dashboard loads |
-| MARKEYE-161 | First real test: answers, memory and privacy | In progress. DM 1 failed: Gemma 26B free was rate limited upstream (429). Model switched to `nvidia/nemotron-3.5-super-vl:free` (tool test pass, 1s). Tunnel restarted with a new URL, Slack app URLs must be updated before DM 2 |
+| MARKEYE-161 | First real test: answers, memory and privacy | In progress. DM 1 failed: Gemma 26B free rate limited (429). Switched to `nvidia/nemotron-3.5-super-vl:free`. DM 2 ("heey") PASS: reply in 10s, OpenRouter spend 0 USD. Tunnel now `boutique-examples-tells-revenues`, Slack manifest updated. Next: memory and privacy checks |
+| MARKEYE-167 | Shared memory settings rejected (entityContext over 1500 chars) | Todo, discovered. Replies work, shared memory gets no instructions |
 | MARKEYE-162 | Connect tools (Linear, GitHub, Google) and test actions | Todo |
 | MARKEYE-163 | Use it daily for 2 to 4 weeks and log learnings | Todo |
 
@@ -43,7 +44,7 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 | `bun run test` (12 test files) | 10 files pass (34 tests). 2 files fail to load: `catalog.test.ts` and `quickjs-executor.test.ts` (MARKEYE-164) |
 | `/health`, `/setup` and `/` load on localhost | Pass (D1 migration applied on first request) |
 | `/health` and `/setup` load over the tunnel | Pass |
-| Bot replies to DM and mention | Not run |
+| Bot replies to DM and mention | DM pass (2026-11-01). Mention not run. Note: the cost log line says `grok-4.5` with an estimate, but the real call goes to `OPENROUTER_MODEL` and OpenRouter shows 0 USD |
 | Memory recall of an older decision | Not run |
 | Private channel content stays private | Not run |
 | Tool actions from Slack | Not run |
