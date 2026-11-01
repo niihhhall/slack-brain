@@ -23,6 +23,8 @@ import { flushBrainTelemetry } from "../observability"
 import type { SlackOrg } from "../slack/workspace"
 import { brainAgent, type CompanyBrainAgent } from "./agent"
 import { getHomeChannel } from "./home-channel"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../config/brand"
 
 export type ResearchOnSignupInput = {
 	domain: string
@@ -56,7 +58,7 @@ export type ResearchState = {
 const SETUP_STEPS: { key: string; title: string; delayMs: number }[] = [
 	{
 		key: "workspace",
-		title: "Setting up your Company Brain workspace",
+		title: `Setting up your ${PRODUCT_NAME} workspace`,
 		delayMs: 600,
 	},
 	{ key: "prepare", title: "Preparing deep research", delayMs: 700 },

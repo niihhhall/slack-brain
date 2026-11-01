@@ -15,6 +15,8 @@ import { getHomeChannel } from "./home-channel"
 import { TRIAGE_MODEL } from "./model-profile"
 import { getResearchState } from "./research"
 import { researchBrief } from "./research-brief"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../config/brand"
 
 const DigestSchema = z.object({
 	facts: z
@@ -95,7 +97,7 @@ export async function announceResearchDone(
 		const result = await generateText({
 			model: fastModel(),
 			prompt:
-				`You are Company Brain, posting in the #company-brain Slack channel right after finishing your first research pass on ${state.domain ?? "the company"}. Use only facts from the research below, never invent.\n\n` +
+				`You are ${PRODUCT_NAME}, posting in the #company-brain Slack channel right after finishing your first research pass on ${state.domain ?? "the company"}. Use only facts from the research below, never invent.\n\n` +
 				`Research:\n${brief}\n\n` +
 				"Write the digest described by the schema: two sharp facts (one should name who they compete with, if the research says), then two starter questions teammates can ask you.",
 			output: Output.object({ schema: DigestSchema }),

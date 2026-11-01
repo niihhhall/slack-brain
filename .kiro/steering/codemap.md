@@ -24,7 +24,7 @@ Where things live. Update this file when folders or key files change.
 | `src/memory/` | supermemory client, container tags (memory spaces), documents and memories. |
 | `src/db/` | D1 access (`index.ts`), auto migration (`migrate.ts`, `migrations.generated.ts`), Drizzle schema in `schema/` (`auth.ts`, `slack.ts`, `brain/`). |
 | `src/compat/` | Small stand ins for code from supermemory's old monorepo (auth, crypto, payments, posthog, email, vector db). |
-| `src/config/` | Runtime feature flags (sandbox, email) and public URL. |
+| `src/config/` | Runtime feature flags (sandbox, email) and public URL. `brand.ts`: the product name users see (`PRODUCT_NAME`, "Slack Brain"). Edit it to rebrand a client install. |
 
 ## Web dashboard (`web/`)
 - `web/main.tsx`, `web/app.tsx`: React app entry and routes.

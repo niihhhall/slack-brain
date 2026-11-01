@@ -10,6 +10,8 @@ import {
 } from "../billing/cost"
 import { resolveBillableModel } from "../billing/model-prices"
 import { TRIAGE_MODEL } from "../turn/model-profile"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name.
+import { PRODUCT_NAME } from "../../config/brand"
 import { researchBrief } from "../turn/research-brief"
 import { installGreeting } from "./greet"
 
@@ -34,7 +36,7 @@ export async function composeStarters(
 	const result = await generateText({
 		model: fastModel(),
 		prompt:
-			`You are Supermemory, just added to ${company}'s Slack. Using only the research below, write two questions the team could ask you right now that you could genuinely answer.\n\n` +
+			`You are ${PRODUCT_NAME}, just added to ${company}'s Slack. Using only the research below, write two questions the team could ask you right now that you could genuinely answer.\n\n` +
 			`Research:\n${brief}\n\n` +
 			`Make them specific to ${company}, not generic. Never invent facts.`,
 		output: Output.object({ schema: StartersSchema }),

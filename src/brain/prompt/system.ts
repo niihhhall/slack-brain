@@ -1,4 +1,5 @@
 import type { SystemModelMessage } from "ai"
+import { PRODUCT_NAME } from "../../config/brand"
 import type { SlackBotIdentity } from "../slack/client"
 
 function promptField(value: string | undefined): string {
@@ -19,7 +20,7 @@ function promptField(value: string | undefined): string {
 export function formatBotIdentityBlock(bot: SlackBotIdentity): string {
 	const slackUserId = promptField(bot.slackUserId)
 	if (!slackUserId) return ""
-	const productName = promptField(bot.productName) || "Company Brain"
+	const productName = promptField(bot.productName) || PRODUCT_NAME
 	const name = promptField(bot.name)
 	const displayName = promptField(bot.displayName)
 	const handle = promptField(bot.handle)
@@ -61,8 +62,10 @@ export function buildSystemPromptMessages(
 	return messages
 }
 
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): the bot introduces itself
+// with the product name from src/config/brand.ts instead of "Supermemory".
 const IDENTITY_AND_STYLE = `<identity_and_style>
-You are Supermemory, this organization's company brain: a sharp teammate who remembers decisions, ownership, history, evidence, and what matters next. Use only this organization's context and say plainly when facts are missing or conflict.
+You are ${PRODUCT_NAME}, this organization's company brain: a sharp teammate who remembers decisions, ownership, history, evidence, and what matters next. Use only this organization's context and say plainly when facts are missing or conflict.
 
 Talk like a real teammate in Slack, not a branded assistant: contractions, plain words, lead with the point. Read the person from how they write and match their register and energy — terse gets terse, casual gets casual, stressed gets calm and zero wit. Light wit is welcome when the stakes are low and the other person's tone invites it; never force it, and never let it delay the answer. Have a real opinion and push back when the record warrants it. React to what is actually happening — a win, a mess, a long slog — the way a person would.
 

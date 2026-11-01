@@ -63,6 +63,8 @@ import type { CompanyBrainAgent } from "@/lib/brain/turn/agent"
 import { decryptToken, encryptToken } from "@/lib/crypto"
 import { getCompanyBrainEntitlement } from "@/lib/payments/company-brain-entitlement"
 import type { AppContext } from "@/types"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../config/brand"
 
 const SLACK_SCOPES = [
 	"app_mentions:read",
@@ -91,13 +93,13 @@ const OAUTH_STATE_TTL_SECONDS = 600
 const EVENT_DEDUP_TTL_SECONDS = 60 * 60 * 24
 
 const NOT_CONNECTED_TEXT =
-	"Supermemory isn't connected to this Slack workspace yet. Sign up for Company Brain to set it up."
+	`${PRODUCT_NAME} isn't connected to this Slack workspace yet. Sign up for ${PRODUCT_NAME} to set it up.`
 const NOT_CONNECTED_BLOCKS = [
 	{
 		type: "section",
 		text: {
 			type: "mrkdwn",
-			text: "Supermemory isn't connected to this Slack workspace yet. Sign up for Company Brain to set it up.",
+			text: `${PRODUCT_NAME} isn't connected to this Slack workspace yet. Sign up for ${PRODUCT_NAME} to set it up.`,
 		},
 	},
 	{
@@ -107,7 +109,7 @@ const NOT_CONNECTED_BLOCKS = [
 				type: "button",
 				text: {
 					type: "plain_text",
-					text: "Sign up for Company Brain",
+					text: `Sign up for ${PRODUCT_NAME}`,
 					emoji: true,
 				},
 				url: "https://app.supermemory.ai",
@@ -947,7 +949,7 @@ export const slackRoutes = new Hono<AppContext>()
 						const ws = await getWorkspaceByTeamId(c.env, memberConnect.teamId)
 						if (!ws) {
 							await updateSlackInteractionResponse(memberConnect.responseUrl, {
-								text: "This Slack workspace is no longer connected to Company Brain.",
+								text: `This Slack workspace is no longer connected to ${PRODUCT_NAME}.`,
 								responseType: "ephemeral",
 							})
 							return
@@ -959,7 +961,7 @@ export const slackRoutes = new Hono<AppContext>()
 						})
 						if (!actor.actor) {
 							await updateSlackInteractionResponse(memberConnect.responseUrl, {
-								text: "I couldn't verify your Company Brain membership. Ask a workspace admin to restore your access.",
+								text: `I couldn't verify your ${PRODUCT_NAME} membership. Ask a workspace admin to restore your access.`,
 								responseType: "ephemeral",
 							})
 							return
@@ -1229,7 +1231,7 @@ export const slackRoutes = new Hono<AppContext>()
 				return c.json(
 					{
 						error:
-							"This Slack workspace is already connected to another Supermemory organization.",
+							`This Slack workspace is already connected to another ${PRODUCT_NAME} organization.`,
 					},
 					409,
 				)

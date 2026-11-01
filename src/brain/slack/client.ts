@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "../../config/brand"
 import { slackCredentials } from "../../setup/config-store"
 import { getCatalogIconUrlForToolLabel } from "../tools/mcp/catalog"
 import {
@@ -2013,7 +2014,7 @@ export type SlackUserInfo = {
 
 export type SlackAsker = SlackUserInfo & { slackUserId?: string }
 
-/** This workspace's Company Brain Slack app identity. */
+/** This workspace's Slack Brain Slack app identity. */
 export type SlackBotIdentity = SlackUserInfo & {
 	slackUserId: string
 	productName: string
@@ -2025,7 +2026,8 @@ export function buildSlackBotIdentity(
 ): SlackBotIdentity {
 	return {
 		slackUserId,
-		productName: "Company Brain",
+		// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name.
+		productName: PRODUCT_NAME,
 		...profile,
 	}
 }

@@ -42,6 +42,8 @@ import { brainAgent, type CompanyBrainAgent } from "./agent"
 import { getHomeChannel } from "./home-channel"
 import { getResearchState } from "./research"
 import { researchBrief } from "./research-brief"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../config/brand"
 
 const STEP_DELAY_SECONDS = 1
 const MAX_TARGET_ATTEMPTS = 3
@@ -1253,7 +1255,7 @@ export async function startTeamInviteWave(
 			).actor
 		: null
 	if (!profile.ok || !actor?.isAdmin) {
-		await abort("Only a Company Brain organization admin can invite the team.")
+		await abort(`Only a ${PRODUCT_NAME} organization admin can invite the team.`)
 		return
 	}
 

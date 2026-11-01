@@ -16,6 +16,8 @@ import { brainFallbackModelFor } from "./model-profile"
 const GATEWAY_INJECTED_KEY = "CF_TEMP_TOKEN"
 
 import { openRouterBaseUrl, openRouterModelOverride } from "./openrouter-base-url"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../config/brand"
 
 const OPENROUTER_VENDOR: Record<SupportedModelProvider, string> = {
 	anthropic: "anthropic",
@@ -77,7 +79,7 @@ function openRouterModel(modelName: SupportedModel, apiKey: string, env: Env) {
 		name: "openrouter",
 		apiKey,
 		baseURL: openRouterBaseUrl(env),
-		headers: { "X-Title": "Company Brain" },
+		headers: { "X-Title": PRODUCT_NAME },
 	}).chat(openRouterModelOverride(env) ?? openRouterModelId(modelName))
 }
 

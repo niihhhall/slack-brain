@@ -1,11 +1,18 @@
-export const SLACK_APP_NAME = "Supermemory Company Brain"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name and
+// description in the Slack app, no supermemory branding.
+import { PRODUCT_NAME } from "../config/brand"
+
+export const SLACK_APP_NAME = PRODUCT_NAME
+
+const APP_DESCRIPTION =
+	"An AI teammate that remembers your team's decisions and lives in your Slack."
 
 /** Slack app manifest for this deployment, with its own URLs filled in. */
 export function slackAppManifest(origin: string, appName = SLACK_APP_NAME) {
 	return {
 		display_information: {
 			name: appName,
-			description: "A super agent with shared memory that lives in your Slack.",
+			description: APP_DESCRIPTION,
 			background_color: "#000b36",
 		},
 		features: {
@@ -16,7 +23,7 @@ export function slackAppManifest(origin: string, appName = SLACK_APP_NAME) {
 			},
 			bot_user: { display_name: appName, always_online: true },
 			agent_view: {
-				agent_description: "A super agent with shared memory that lives in your Slack",
+				agent_description: APP_DESCRIPTION,
 				suggested_prompts: [],
 			},
 		},

@@ -5,6 +5,7 @@ All notable changes to this repo. The format follows [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Changed
+- The bot is called **Slack Brain** in Slack: app and bot name, description, greetings, welcome and goodbye messages, account link buttons, the setup page and the name shown on tool login screens. New placeholder icon. The name lives in one file, `src/config/brand.ts`. People can still call the bot "company brain" or "supermemory". Removed an unused supermemory beta shutdown notice (MARKEYE-172).
 - Renamed the product and repo to **Slack Brain** (`niihhhall/slack-brain`). Slack only, on Cloudflare. Render hosting and Discord moved out to a future separate Discord Brain repo. New milestone M3 Deploy on Cloudflare.
 
 ### Added

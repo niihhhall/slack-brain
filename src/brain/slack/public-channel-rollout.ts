@@ -52,6 +52,8 @@ import {
 	type SlackWorkspaceRow,
 	slackUserDisplayName,
 } from "./workspace"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
+import { PRODUCT_NAME } from "../../config/brand"
 
 const REQUIRED_SCOPES = [
 	"channels:history",
@@ -850,7 +852,7 @@ export async function runPublicChannelBeachhead(
 						profile.user.email?.split("@")[0] ??
 						"your admin",
 				)
-			: "Supermemory",
+			: PRODUCT_NAME,
 		channelFilter: picks.map((c) => c.id),
 	})
 	console.log(
@@ -1011,7 +1013,7 @@ export async function startPublicChannelRollout(
 			botToken,
 			replyChannelId,
 			payload.slackUserId,
-			`This installation needs to be reauthorized before I can join and read public channels. Missing Slack scopes: ${missing.join(", ")}. Reinstall Company Brain from the Supermemory app, then try again.`,
+			`This installation needs to be reauthorized before I can join and read public channels. Missing Slack scopes: ${missing.join(", ")}. Reinstall ${PRODUCT_NAME}, then try again.`,
 		)
 		return
 	}
@@ -1031,7 +1033,7 @@ export async function startPublicChannelRollout(
 			botToken,
 			replyChannelId,
 			payload.slackUserId,
-			"Only a Company Brain organization admin can add me across the workspace.",
+			`Only a ${PRODUCT_NAME} organization admin can add me across the workspace.`,
 		)
 		return
 	}

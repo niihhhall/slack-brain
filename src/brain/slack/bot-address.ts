@@ -6,7 +6,11 @@ import {
 	type SlackBotIdentity,
 } from "./client"
 
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): "slack brain" is the
+// product name now. The old names stay so people used to them still reach the bot.
 const PRODUCT_ALIASES = [
+	"slack brain",
+	"slack-brain",
 	"supermemory",
 	"company brain",
 	"company-brain",
@@ -72,7 +76,7 @@ export async function resolveBotAddressAliases(
 				const parsed = JSON.parse(cached) as string[]
 				if (Array.isArray(parsed) && parsed.length) {
 					// Product aliases are code-level guarantees; an older 24h cache entry
-					// must not delay a newly-added wake name such as "Supermemory".
+					// must not delay a newly-added wake name such as "Slack Brain".
 					return [...new Set([...PRODUCT_ALIASES, ...parsed])]
 				}
 			} catch {

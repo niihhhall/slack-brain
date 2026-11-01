@@ -6,6 +6,9 @@ import {
 	slackWorkspaceMember,
 } from "@repo/db/schema/slack"
 import { ROLE_MEMBER } from "@repo/lib/permissions"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): "Slack Brain account"
+// instead of "Supermemory account" in the account link messages.
+import { PRODUCT_ACCOUNT_LABEL } from "../../config/brand"
 import {
 	openSlackConversation,
 	postSlackEphemeral,
@@ -86,7 +89,7 @@ function accountLinkBlocks(args: {
 			type: "section",
 			text: {
 				type: "mrkdwn",
-				text: `I couldn't verify your *${args.orgName}* membership using your Slack email. If you already have access through another email, verify your Supermemory account. Otherwise, ask a *${args.orgName}* admin to invite you.`,
+				text: `I couldn't verify your *${args.orgName}* membership using your Slack email. If you already have access through another email, verify your ${PRODUCT_ACCOUNT_LABEL}. Otherwise, ask a *${args.orgName}* admin to invite you.`,
 			},
 		},
 		{
@@ -96,7 +99,7 @@ function accountLinkBlocks(args: {
 					type: "button",
 					text: {
 						type: "plain_text",
-						text: "Verify Supermemory account",
+						text: `Verify ${PRODUCT_ACCOUNT_LABEL}`,
 						emoji: true,
 					},
 					url: args.linkUrl,
@@ -132,7 +135,7 @@ export async function postSlackAccountLinkPrompt(
 	},
 ): Promise<boolean> {
 	const linkUrl = await createSlackAccountLinkUrl(env, args)
-	const text = `I couldn't verify your ${args.orgName} membership using your Slack email. If you already have access through another email, verify your Supermemory account. Otherwise, ask a ${args.orgName} admin to invite you.`
+	const text = `I couldn't verify your ${args.orgName} membership using your Slack email. If you already have access through another email, verify your ${PRODUCT_ACCOUNT_LABEL}. Otherwise, ask a ${args.orgName} admin to invite you.`
 	const blocks = accountLinkBlocks({ orgName: args.orgName, linkUrl })
 	if (args.isDM) {
 		return Boolean(
