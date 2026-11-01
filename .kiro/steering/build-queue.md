@@ -12,8 +12,9 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 |---|---|---|
 | MARKEYE-156 | Repo setup: private copy, steering files, setup docs | Done |
 | MARKEYE-157 | Install dependencies and pass type check and tests | Done (2 test files fail to load, see MARKEYE-164) |
-| MARKEYE-158 | Get keys: supermemory and one AI model key | Next, waiting on Nihal |
-| MARKEYE-159 | Run locally with a Cloudflare tunnel | Todo |
+| MARKEYE-158 | Get keys: supermemory and one AI model key | Done (supermemory free, OpenRouter free tier: 50 free model requests a day) |
+| MARKEYE-165 | Let the brain use a free OpenRouter model (`google/gemma-4-26b-a4b-it:free`) | Next, plan waiting for Nihal's yes (discovered) |
+| MARKEYE-159 | Run locally with a Cloudflare tunnel | In progress: `bun run dev` runs on http://localhost:8787, tunnel not started |
 | MARKEYE-160 | Create Slack sandbox and Slack app, install the bot | Todo |
 | MARKEYE-161 | First real test: answers, memory and privacy | Todo |
 | MARKEYE-162 | Connect tools (Linear, GitHub, Google) and test actions | Todo |
@@ -39,6 +40,7 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 | `bun run check-types` | Pass |
 | `bun run build` (dry run) | Pass |
 | `bun run test` (12 test files) | 10 files pass (34 tests). 2 files fail to load: `catalog.test.ts` and `quickjs-executor.test.ts` (MARKEYE-164) |
+| `/health`, `/setup` and `/` load on localhost | Pass (D1 migration applied on first request) |
 | `/health` and `/setup` load over the tunnel | Not run |
 | Bot replies to DM and mention | Not run |
 | Memory recall of an older decision | Not run |
@@ -51,5 +53,5 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 - Upstream base commit: `ef8a45e` (supermemoryai/company-brain main).
 
 ## Waiting on Nihal
-- `SUPERMEMORY_API_KEY` and `MODEL_API_KEY` (MARKEYE-158).
+- Yes or no on the MARKEYE-165 plan (free model setting).
 - A free Slack developer program account for the sandbox workspace (MARKEYE-160).
