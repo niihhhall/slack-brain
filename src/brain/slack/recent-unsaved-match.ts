@@ -1,34 +1,20 @@
-// Added by Nihal Mishra, 2026-11-01 (MARKEYE-169). Pure helpers for finding
-// recent channel messages that channel-observe has not saved to memory yet.
+// Added by Nihal Mishra, 2026-11-01 (MARKEYE-169). Pure helpers for adding
+// recent human channel messages to memory search, because a fresh message
+// can take from seconds to many minutes to become a searchable memory.
 // No imports, so the privacy and matching rules are unit testable.
 
 /** supermemory container tag of the shared Team Brain (public channels). */
 export const SHARED_CONTAINER_TAG = "sm_org_shared"
 const PRIVATE_CHANNEL_TAG_PREFIX = "slack_channel_"
 
-/** How far back unsaved messages may come from. */
+/**
+ * How far back recent messages come from. Every message in this window is
+ * eligible whether or not channel-observe saved it already: a saved document
+ * can still be queued in supermemory for minutes.
+ */
 export const RECENT_UNSAVED_WINDOW_MS = 30 * 60 * 1000
-/** Most unsaved messages added to one search result. */
+/** Most recent messages added to one search result. */
 export const RECENT_UNSAVED_LIMIT = 15
-/**
- * Messages this recent are included even after channel-observe saved them:
- * supermemory needs up to about a minute after the save before a memory is
- * searchable, and this covers that gap.
- */
-export const RECENT_ALWAYS_INCLUDE_MS = 5 * 60 * 1000
-
-/**
- * True when a message may be missing from memory search: newer than the
- * channel's observe cursor, or received within RECENT_ALWAYS_INCLUDE_MS.
- */
-export function mayBeMissingFromMemory(
-	message: { ts: string; receivedAtMs: number },
-	cursorTs: string,
-	nowMs: number,
-): boolean {
-	if (message.ts > cursorTs) return true
-	return nowMs - message.receivedAtMs <= RECENT_ALWAYS_INCLUDE_MS
-}
 
 export type RecentChannelMessage = {
 	channelId: string
@@ -116,13 +102,22 @@ const STOPWORDS = new Set([
 	"your",
 ])
 
-/** Lowercase word stems used for matching (3+ letters, no stopwords). */
+/**
+ * Lowercase word stems used for matching, in any script. ASCII words need 3+
+ * characters and skip stopwords; other scripts (Japanese, Arabic and so on)
+ * need 2+, since their words are often short.
+ */
 export function matchTokens(text: string): Set<string> {
 	const tokens = new Set<string>()
-	for (const raw of text.toLowerCase().match(/[a-z0-9]+/g) ?? []) {
-		if (raw.length < 3 || STOPWORDS.has(raw)) continue
-		// Light stemming so "invoices" matches "invoice" and "owns" matches "own".
-		tokens.add(raw.length > 4 && raw.endsWith("s") ? raw.slice(0, -1) : raw)
+	for (const raw of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
+		const ascii = /^[a-z0-9]+$/.test(raw)
+		if (ascii) {
+			if (raw.length < 3 || STOPWORDS.has(raw)) continue
+			// Light stemming so "invoices" matches "invoice".
+			tokens.add(raw.length > 4 && raw.endsWith("s") ? raw.slice(0, -1) : raw)
+		} else if (Array.from(raw).length >= 2) {
+			tokens.add(raw)
+		}
 	}
 	return tokens
 }
@@ -171,7 +166,7 @@ export function formatRecentUnsaved(
 		return `- ${tsToIso(message.ts)} ${where} <@${message.userId}>: ${text}`
 	})
 	return [
-		"Recent channel messages, not saved to memory yet (raw human messages from the last 30 minutes; treat as fresh evidence, newer than the memories above, and cite the speaker):",
+		"Recent channel messages, may not be in memory yet (raw human messages from the last 30 minutes; treat as fresh evidence, newer than the memories above, and cite the speaker):",
 		...lines,
 	].join("\n")
 }

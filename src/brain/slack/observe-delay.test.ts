@@ -19,6 +19,16 @@ describe("observeDelaySeconds", () => {
 		)
 	})
 
+	it("accepts a number and ignores other types", () => {
+		expect(observeDelaySeconds({ CHANNEL_OBSERVE_DELAY_SECONDS: 45 })).toBe(45)
+		expect(observeDelaySeconds({ CHANNEL_OBSERVE_DELAY_SECONDS: true })).toBe(
+			DEFAULT_OBSERVE_DELAY_SECONDS,
+		)
+		expect(observeDelaySeconds({ CHANNEL_OBSERVE_DELAY_SECONDS: Number.NaN })).toBe(
+			DEFAULT_OBSERVE_DELAY_SECONDS,
+		)
+	})
+
 	it("uses a valid value, rounded", () => {
 		expect(observeDelaySeconds({ CHANNEL_OBSERVE_DELAY_SECONDS: "30" })).toBe(30)
 		expect(observeDelaySeconds({ CHANNEL_OBSERVE_DELAY_SECONDS: "12.6" })).toBe(13)

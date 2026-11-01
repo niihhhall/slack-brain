@@ -4,7 +4,6 @@ import {
 	canReadChannel,
 	formatRecentUnsaved,
 	matchTokens,
-	mayBeMissingFromMemory,
 	rankRecentMessages,
 	readableChannelAccess,
 	type RecentChannelMessage,
@@ -47,45 +46,27 @@ describe("readableChannelAccess and canReadChannel", () => {
 	})
 })
 
-describe("mayBeMissingFromMemory", () => {
-	const now = 1_700_000_600_000
-	it("includes messages newer than the observe cursor", () => {
-		expect(
-			mayBeMissingFromMemory(
-				{ ts: "1700000500.000100", receivedAtMs: now - 60 * 60 * 1000 },
-				"1700000400.000100",
-				now,
-			),
-		).toBe(true)
-	})
-
-	it("includes saved messages received in the last 5 minutes", () => {
-		expect(
-			mayBeMissingFromMemory(
-				{ ts: "1700000400.000100", receivedAtMs: now - 60 * 1000 },
-				"1700000500.000100",
-				now,
-			),
-		).toBe(true)
-	})
-
-	it("skips saved messages older than 5 minutes", () => {
-		expect(
-			mayBeMissingFromMemory(
-				{ ts: "1700000000.000100", receivedAtMs: now - 6 * 60 * 1000 },
-				"1700000500.000100",
-				now,
-			),
-		).toBe(false)
-	})
-})
-
 describe("matchTokens", () => {
 	it("drops stopwords and short words and stems plurals", () => {
 		expect([...matchTokens("When do client invoices go out?")]).toEqual([
 			"client",
 			"invoice",
 		])
+	})
+
+	it("keeps words in non-Latin scripts", () => {
+		expect(matchTokens("請求書 は 毎月 1日").has("請求書")).toBe(true)
+		expect(matchTokens("الفواتير الشهرية").has("الفواتير")).toBe(true)
+	})
+})
+
+describe("rankRecentMessages in other scripts", () => {
+	it("matches a Japanese query against a Japanese message", () => {
+		const ranked = rankRecentMessages(
+			[msg("C1", "1700000002.000100", "決定 請求書 は 毎月 1日 に 送る")],
+			"請求書 は いつ",
+		)
+		expect(ranked).toHaveLength(1)
 	})
 })
 
@@ -123,7 +104,7 @@ describe("formatRecentUnsaved", () => {
 			[msg("C1", "1700000002.000100", "Invoices go out on the 1st", "U9")],
 			new Map([["C1", "company-brain"]]),
 		)
-		expect(out).toContain("not saved to memory yet")
+		expect(out).toContain("may not be in memory yet")
 		expect(out).toContain("#company-brain <@U9>: Invoices go out on the 1st")
 	})
 })
