@@ -16,7 +16,7 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | MARKEYE-165 | Let the brain use a free OpenRouter model (`google/gemma-4-26b-a4b-it:free`) | Done: PR #1 merged (680bd49). CodeRabbit: 1 nitpick fixed, then clean. Live reply from the free model to be checked in MARKEYE-161. `OPENROUTER_MODEL` set in `.dev.vars`. Free model returned 429 (shared upstream limit) on 2 test calls |
 | MARKEYE-159 | Run locally with a Cloudflare tunnel | Done (quick tunnel, `PUBLIC_URL` set, manifest has full URLs) |
 | MARKEYE-160 | Create Slack sandbox and Slack app, install the bot | Done: installed in the Markeye workspace (Nihal's own, not a sandbox). Home channel created, greeting DM sent, dashboard loads |
-| MARKEYE-161 | First real test: answers, memory and privacy | In progress: first DM to the bot is next |
+| MARKEYE-161 | First real test: answers, memory and privacy | In progress. DM 1 failed: Gemma 26B free was rate limited upstream (429). Model switched to `nvidia/nemotron-3.5-super-vl:free` (tool test pass, 1s). Tunnel restarted with a new URL, Slack app URLs must be updated before DM 2 |
 | MARKEYE-162 | Connect tools (Linear, GitHub, Google) and test actions | Todo |
 | MARKEYE-163 | Use it daily for 2 to 4 weeks and log learnings | Todo |
 
@@ -49,7 +49,7 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 | Tool actions from Slack | Not run |
 
 ## Free OpenRouter models with tool support (2026-11-01)
-`google/gemma-4-26b-a4b-it:free` (chosen), `google/gemma-4-31b-it:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`, `thinkingmachines/inkling:free`, `cohere/north-mini-code:free` and others. Free models share an upstream rate limit pool, so 429 errors happen at busy times.
+`nvidia/nemotron-3.5-super-vl:free` (in use since 2026-11-01, 1000k context), `google/gemma-4-26b-a4b-it:free` (first choice, often rate limited), `nvidia/nemotron-3.5-embed-8b:free` is an embedding model and cannot chat, `google/gemma-4-31b-it:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`, `thinkingmachines/inkling:free`, `cohere/north-mini-code:free` and others. Free models share an upstream rate limit pool, so 429 errors happen at busy times.
 
 ## Environment facts (2026-11-01)
 - Installed: Bun 1.4.3, Node 24.12.0, Git 2.51, GitHub CLI 2.82, cloudflared 2026.10.3.
