@@ -25,27 +25,49 @@ const MAX_READABLE_CHANNELS = 100
 const MAX_SCANNED_CHANNELS = 1000
 /** Most live Slack privacy checks per search. */
 const MAX_LIVE_CHECKS = 10
-/** A live privacy check slower than this counts as unknown privacy. */
-const LIVE_CHECK_TIMEOUT_MS = 3000
+/** Shared deadline for all live privacy checks of one search. */
+const LIVE_CHECK_DEADLINE_MS = 3000
 
-/** Resolves to the check's result, or undefined on timeout or error. */
-async function withTimeout<T>(
-	promise: Promise<T>,
-	ms: number,
-): Promise<T | undefined> {
+/**
+ * Runs the live privacy checks for `channelIds` at the same time under one
+ * shared deadline, and returns the channels Slack confirmed as public. When
+ * the deadline passes, outstanding requests are aborted. A timeout, error or
+ * unknown answer never confirms a channel.
+ */
+async function confirmPublicChannels(
+	channelIds: readonly string[],
+	checkPrivacy: ChannelPrivacyCheck,
+): Promise<Set<string>> {
+	const confirmed = new Set<string>()
+	if (channelIds.length === 0) return confirmed
+	const controller = new AbortController()
 	let timer: ReturnType<typeof setTimeout> | undefined
+	const deadline = new Promise<void>((resolve) => {
+		timer = setTimeout(() => {
+			controller.abort()
+			resolve()
+		}, LIVE_CHECK_DEADLINE_MS)
+	})
+	const checks = Promise.all(
+		channelIds.map(async (channelId) => {
+			try {
+				const isPrivate = await checkPrivacy(channelId, controller.signal)
+				if (isPrivate === false && !controller.signal.aborted) {
+					confirmed.add(channelId)
+				}
+			} catch {
+				// Unknown privacy: leave the channel out.
+			}
+		}),
+	)
 	try {
-		return await Promise.race([
-			promise,
-			new Promise<undefined>((resolve) => {
-				timer = setTimeout(() => resolve(undefined), ms)
-			}),
-		])
-	} catch {
-		return undefined
+		await Promise.race([checks, deadline])
 	} finally {
 		if (timer !== undefined) clearTimeout(timer)
+		controller.abort()
 	}
+	// Copy, so a check that settles after the deadline cannot add to the result.
+	return new Set(confirmed)
 }
 
 export type RecentUnsavedResult = {
@@ -56,7 +78,10 @@ export type RecentUnsavedResult = {
 }
 
 /** Live privacy check for one channel: true private, false public, undefined unknown. */
-export type ChannelPrivacyCheck = (channelId: string) => Promise<boolean | undefined>
+export type ChannelPrivacyCheck = (
+	channelId: string,
+	signal: AbortSignal,
+) => Promise<boolean | undefined>
 
 /** Privacy from the channel cache; missing, failed or expired entries are unknown. */
 function channelPrivacy(
@@ -73,9 +98,9 @@ function channelPrivacy(
 
 /** Default live check: Slack conversations.info with the workspace bot token. */
 function slackPrivacyCheck(botToken: string | undefined): ChannelPrivacyCheck {
-	return async (channelId) => {
+	return async (channelId, signal) => {
 		if (!botToken) return undefined
-		const result = await lookupSlackConversationInfo(botToken, channelId)
+		const result = await lookupSlackConversationInfo(botToken, channelId, signal)
 		return result.ok ? result.info.isPrivate : undefined
 	}
 }
@@ -191,32 +216,38 @@ export async function findRecentUnsavedMessages(
 			}
 		}
 
-		// Rank every candidate, then fill the result in rank order. A channel
-		// read through the public cache is re-checked live the first time one
-		// of its messages is reached, so a channel that turns out private or
-		// unknown is dropped and lower-ranked messages fill its place.
+		// Rank every candidate. The first MAX_LIVE_CHECKS public-cache channels
+		// in rank order are re-checked live, all at once under one deadline.
+		// Then the result is filled in rank order: the asker's own private
+		// channels always count; a public-cache channel counts only when Slack
+		// confirmed it public, otherwise its messages are skipped and
+		// lower-ranked messages fill the place.
 		const ranked = rankRecentMessages(candidates, args.query, candidates.length)
-		const checkPrivacy = args.checkPrivacy ?? slackPrivacyCheck(args.botToken)
-		const liveVerdict = new Map<string, boolean>()
+		const toCheck: string[] = []
+		for (const message of ranked) {
+			if (toCheck.length >= MAX_LIVE_CHECKS) break
+			if (viaPublicCache.has(message.channelId) && !toCheck.includes(message.channelId)) {
+				toCheck.push(message.channelId)
+			}
+		}
+		const confirmedPublic = await confirmPublicChannels(
+			toCheck,
+			args.checkPrivacy ?? slackPrivacyCheck(args.botToken),
+		)
+		const droppedChannels = new Set<string>()
 		const messages: RecentChannelMessage[] = []
 		for (const message of ranked) {
 			if (messages.length >= RECENT_UNSAVED_LIMIT) break
-			if (viaPublicCache.has(message.channelId)) {
-				let confirmed = liveVerdict.get(message.channelId)
-				if (confirmed === undefined) {
-					if (liveVerdict.size >= MAX_LIVE_CHECKS) break
-					confirmed =
-						(await withTimeout(
-							checkPrivacy(message.channelId),
-							LIVE_CHECK_TIMEOUT_MS,
-						)) === false
-					liveVerdict.set(message.channelId, confirmed)
-					if (!confirmed) skippedChannels += 1
-				}
-				if (!confirmed) continue
+			if (
+				viaPublicCache.has(message.channelId) &&
+				!confirmedPublic.has(message.channelId)
+			) {
+				droppedChannels.add(message.channelId)
+				continue
 			}
 			messages.push(message)
 		}
+		skippedChannels += droppedChannels.size
 		return { messages, channelNames, skippedChannels }
 	} catch (error) {
 		console.warn("[company-brain] recent unsaved lookup failed:", error)

@@ -1297,6 +1297,8 @@ function isTransientSlackConversationError(
 export async function lookupSlackConversationInfo(
 	botToken: string,
 	channel: string,
+	// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-169): optional abort signal.
+	signal?: AbortSignal,
 ): Promise<SlackConversationInfoLookup> {
 	if (!channel) return { ok: false, reason: "missing_channel_id" }
 	try {
@@ -1304,6 +1306,7 @@ export async function lookupSlackConversationInfo(
 		url.searchParams.set("channel", channel)
 		const res = await fetch(url, {
 			headers: { authorization: `Bearer ${botToken}` },
+			...(signal ? { signal } : {}),
 		})
 		const data = (await res.json()) as {
 			ok: boolean
