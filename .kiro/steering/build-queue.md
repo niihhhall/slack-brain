@@ -7,7 +7,9 @@ Last updated: 2026-11-01
 ## Now
 Product: **Slack Brain by Markeye** (repo `niihhhall/slack-brain`, renamed from `company-brain` on 2026-11-01). Slack only, on Cloudflare. M1 Use it: local setup on Nihal's Windows PC, free plan.
 
-Next in order: (1) Nihal applies the Slack Brain manifest and icon in the Slack app settings (MARKEYE-172 is merged), (2) MARKEYE-162 connect tools, (3) MARKEYE-161 last test checks, (4) MARKEYE-163 one week of daily use, then M2.
+Paused 2026-11-01 night: app and tunnel stopped on purpose. To resume: start `cloudflared tunnel --url http://localhost:8787`, put the new address in `PUBLIC_URL` in `.dev.vars`, start `bun run dev`, check `/health`, then give Nihal the manifest for the new address (`slackAppManifest(<address>)` in `src/setup/manifest.ts`).
+
+Next in order: (1) Nihal applies the Slack Brain manifest and icon (`web/public/slack-brain-icon.png`) in the Slack app settings (MARKEYE-172 is merged), (2) MARKEYE-162 connect tools, (3) MARKEYE-161 last test checks, (4) MARKEYE-163 one week of daily use, then M2.
 
 ## M1 Use it
 | Issue | Task | Status |
