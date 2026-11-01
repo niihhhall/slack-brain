@@ -15,8 +15,8 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | MARKEYE-158 | Get keys: supermemory and one AI model key | Done (supermemory free, OpenRouter free tier: 50 free model requests a day) |
 | MARKEYE-165 | Let the brain use a free OpenRouter model (`google/gemma-4-26b-a4b-it:free`) | Done: PR #1 merged (680bd49). CodeRabbit: 1 nitpick fixed, then clean. Live reply from the free model to be checked in MARKEYE-161. `OPENROUTER_MODEL` set in `.dev.vars`. Free model returned 429 (shared upstream limit) on 2 test calls |
 | MARKEYE-159 | Run locally with a Cloudflare tunnel | Done (quick tunnel, `PUBLIC_URL` set, manifest has full URLs) |
-| MARKEYE-160 | Create Slack sandbox and Slack app, install the bot | Next: Nihal creates the app from `<PUBLIC_URL>/setup` |
-| MARKEYE-161 | First real test: answers, memory and privacy | Todo |
+| MARKEYE-160 | Create Slack sandbox and Slack app, install the bot | Done: installed in the Markeye workspace (Nihal's own, not a sandbox). Home channel created, greeting DM sent, dashboard loads |
+| MARKEYE-161 | First real test: answers, memory and privacy | In progress: first DM to the bot is next |
 | MARKEYE-162 | Connect tools (Linear, GitHub, Google) and test actions | Todo |
 | MARKEYE-163 | Use it daily for 2 to 4 weeks and log learnings | Todo |
 
