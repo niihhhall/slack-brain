@@ -19,6 +19,8 @@ import {
 	type SlackLookupContext,
 } from "../slack/channel-lookup"
 import type { SlackMember } from "../slack/client"
+import { findRecentUnsavedMessages } from "../slack/recent-unsaved"
+import { formatRecentUnsaved } from "../slack/recent-unsaved-match"
 import { isThreadTurnCurrent } from "../slack/turn-control"
 import type { SlackOrg } from "../slack/workspace"
 import { formatSlackOrgMemberDenial } from "../slack/workspace"
@@ -307,12 +309,28 @@ export async function assembleTurnTools(
 				focus_tags,
 				slackLookup?.memoryContainerTags,
 			)
-			const formatted = formatBrainResults(brain.results, {
+			const memoryText = formatBrainResults(brain.results, {
 				filterByScore: true,
 				limit: 40,
 			})
+			// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-169): add channel
+			// messages not saved to memory yet, under the same read scope.
+			const recent = await findRecentUnsavedMessages(agent, {
+				teamId: slackLookup?.teamId,
+				botToken: slackLookup?.botToken,
+				query,
+				scope: slackLookup?.memoryScope,
+				containerTagsOverride: slackLookup?.memoryContainerTags,
+			})
+			const recentText = formatRecentUnsaved(
+				recent.messages,
+				recent.channelNames,
+			)
+			const formatted = recentText
+				? `${memoryText}\n\n${recentText}`
+				: memoryText
 			console.log(
-				`[company-brain][${traceId}] search_company_brain finish ms=${Date.now() - t} total=${brain.total}`,
+				`[company-brain][${traceId}] search_company_brain finish ms=${Date.now() - t} total=${brain.total} recentUnsaved=${recent.messages.length} recentSkippedUnreadable=${recent.skippedChannels}`,
 			)
 			console.log(
 				`[company-brain][${traceId}] search_company_brain result=${redactedPreview(formatted, 5000)}`,

@@ -15,6 +15,11 @@ interface Env {
 	 * e.g. a free model. Changed by Nihal Mishra, 2026-11-01.
 	 */
 	OPENROUTER_MODEL?: string
+	/**
+	 * Seconds of channel quiet before new messages are saved to memory
+	 * (default 20, range 5 to 600). Changed by Nihal Mishra, 2026-11-01.
+	 */
+	CHANNEL_OBSERVE_DELAY_SECONDS?: string
 	DAYTONA_API_KEY?: string
 	/** Public origin of this worker, used for OAuth redirects and Slack links. */
 	PUBLIC_URL: string

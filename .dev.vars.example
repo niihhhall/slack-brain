@@ -24,6 +24,11 @@ MODEL_API_KEY=""
 # Changed by Nihal Mishra, 2026-11-01.
 # OPENROUTER_MODEL="google/gemma-4-26b-a4b-it:free"
 
+# Optional: seconds of channel quiet before new messages are saved to memory.
+# Default 20 (range 5 to 600). Lower is faster recall but more model calls.
+# Changed by Nihal Mishra, 2026-11-01.
+# CHANNEL_OBSERVE_DELAY_SECONDS="20"
+
 # ── Optional ──────────────────────────────────────────────────────────────────
 # Sandbox tools (shell, git, files). On Workers Paid, with the paid block in
 # wrangler.jsonc enabled and CONTAINER_SANDBOX set to "on", they run on a
