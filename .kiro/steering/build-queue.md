@@ -45,7 +45,7 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 | `/health`, `/setup` and `/` load on localhost | Pass (D1 migration applied on first request) |
 | `/health` and `/setup` load over the tunnel | Pass |
 | Bot replies to DM and mention | DM pass (2026-11-01). Mention not run. Note: the cost log line says `grok-4.5` with an estimate, but the real call goes to `OPENROUTER_MODEL` and OpenRouter shows 0 USD |
-| Memory recall of an older decision | Try 1 too early (asked 2 min after the post, saved at about 3 min). Try 2 pending |
+| Memory recall of an older decision | Try 1 too early. Try 2 fail: document saved (11:07 UTC) but supermemory still `dreaming`, so search has no memory for it. Try 3 after processing finishes |
 | Private channel content stays private | Not run |
 | Tool actions from Slack | Not run |
 
@@ -58,7 +58,8 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 - Upstream base commit: `ef8a45e` (supermemoryai/company-brain main).
 
 ## Decisions
-- 2026-11-01: The supermemory account is shared with Nihal's other projects. The shared container `sm_org_shared` already holds LinkedIn outreach, lead and Airtable approval memories (likely from yc-outreach). Nihal decided to keep it as is. Everyone in the Markeye Slack can see them through the bot. Do not delete them without his clear yes. Revisit before any client install (clients get their own supermemory account).
+- 2026-11-01: The shared container `sm_org_shared` holds 20 LinkedIn outreach, lead and Airtable approval memories. Correction after checking supermemory: they are NOT from another project. They come from the bot's own 7 day backfill of the public Slack channels `#yc-outreach` and `#alerts-linkedin` (4 history documents, 08:37 to 08:39 UTC). Nihal decided to keep them. Revisit before any client install.
+- 2026-11-01: supermemory processing is slow. The decision document was `status=done` but `dreamingStatus=dreaming` (no searchable memory yet) for more than 16 minutes after it was saved.
 - 2026-11-01: Channel memories save about 3 minutes after the last channel message (`OBSERVE_DELAY_SECONDS` in `src/brain/slack/channel-observe.ts`), then supermemory needs 1 to 2 minutes to process. Wait at least 5 minutes before a memory recall test.
 
 ## Waiting on Nihal
