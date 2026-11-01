@@ -1,6 +1,6 @@
 # Developer guide
 
-Technical notes for running, changing and deploying Company Brain. The product overview is in the [README](../README.md).
+Technical notes for running, changing and deploying Slack Brain. The product overview is in the [README](../README.md).
 
 ## Stack
 - TypeScript on Cloudflare Workers, with Hono for HTTP routes.

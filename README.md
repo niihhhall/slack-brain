@@ -1,4 +1,4 @@
-<h1 align="center">Company Brain</h1>
+<h1 align="center">Slack Brain</h1>
 
 <p align="center">
   <strong>An AI teammate in Slack that remembers what your team decides, answers from your own conversations, and gets work done in your tools.</strong>
@@ -40,7 +40,7 @@
 A team's knowledge is spread across Slack threads, docs, tickets and people's heads. Decisions get made in a thread and are hard to find a week later. One person knows how something works, and they are away. New people ask the same questions again. Time goes into hunting for answers instead of doing the work.
 
 ### What it is
-Company Brain is a teammate that lives in Slack. It reads the channels it is in, remembers decisions, owners and context, and answers questions from what your team actually said. It can also act in your tools, for example open a Linear issue, and it can speak up in a conversation when it knows the answer.
+Slack Brain is a teammate that lives in Slack. It reads the channels it is in, remembers decisions, owners and context, and answers questions from what your team actually said. It can also act in your tools, for example open a Linear issue, and it can speak up in a conversation when it knows the answer.
 
 ### Why we built it
 At **Markeye** we wanted one place that remembers everything our team decides, without anyone writing notes. We use it ourselves first, learn what works, and then set it up for clients who have the same problem.
@@ -91,7 +91,7 @@ It never reads DMs between people, and it never reads a private channel unless s
 | New teammates | "How do we run lead generation?" answered from past chats |
 
 ## For clients
-We set up one separate Company Brain for each client, on the client's own Slack and accounts, so their data never sits with us. We connect their tools, teach it their processes, and support it after launch. Slack works today. Discord is planned.
+We set up one separate Slack Brain for each client, on the client's own Slack and accounts, so their data never sits with us. We connect their tools, teach it their processes, and support it after launch. Teams on Discord will get Discord Brain, a separate product.
 
 ## Install and run
 You need Bun, a Cloudflare account (the free plan works), a supermemory key, one AI model key and a Slack workspace.
@@ -127,16 +127,17 @@ Today: 14 test files pass with 64 tests. 2 older test files do not load yet (tra
 |---|---|
 | M1 Use it: run it, test it, use it daily at Markeye | In progress |
 | M2 Build for ourselves: changes from what M1 teaches us | Next |
-| M3 Move to Render: host on Render with Postgres and Inngest | Planned |
-| M4 Discord: the same brain in Discord | Planned |
+| M3 Deploy on Cloudflare: go live, production models, our own branding in Slack | Planned |
 
-Work is tracked in Linear (team Markeye, project Company Brain). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Slack Brain is Slack only. A separate product for Discord, **Discord Brain**, will start later in its own repo, copied from Slack Brain once it is live.
+
+Work is tracked in Linear (team Markeye, project Slack Brain). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 This repo is private. Team members follow [CONTRIBUTING.md](CONTRIBUTING.md): one Linear issue per change, a branch named after it, and a CodeRabbit reviewed pull request for any code.
 
 ## Credits
-- **supermemory:** Company Brain was created by [supermemory](https://supermemory.ai) and open sourced at [supermemoryai/company-brain](https://github.com/supermemoryai/company-brain) under the Apache 2.0 license. All credit for the original product and code goes to them. Our changes build on their work. The bot also uses the supermemory service to store and search memory. We are not linked to or supported by supermemory.
+- **supermemory:** Slack Brain is built on Company Brain, which was created by [supermemory](https://supermemory.ai) and open sourced at [supermemoryai/company-brain](https://github.com/supermemoryai/company-brain) under the Apache 2.0 license. All credit for the original product and code goes to them. Our changes build on their work. The bot also uses the supermemory service to store and search memory. We are not linked to or supported by supermemory.
 - **Open source tools:** Cloudflare Workers, Hono, Drizzle ORM, the Vercel AI SDK, React, Tailwind CSS and Bun.
 - **README guide:** this README follows ["How to Write a Good README File for Your GitHub Project"](https://www.freecodecamp.org/news/how-to-write-a-good-readme-file/) by Hillary Nyakundi on freeCodeCamp.
 

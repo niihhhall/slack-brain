@@ -1,6 +1,6 @@
 # Linear
 
-- Team: Markeye (`MARKEYE`). Project: Company Brain (`P-MARKEYE-8`), https://linear.app/markeye/project/company-brain-d5c574d05f32
+- Team: Markeye (`MARKEYE`). Project: Slack Brain (`P-MARKEYE-8`, renamed from Company Brain on 2026-11-01), https://linear.app/markeye/project/slack-brain-d5c574d05f32
 - Statuses: Backlog, Todo, In Progress, In Review, Done, Canceled.
 - Labels in use: `phase-1`, `phase-2`, `infra`, `docs`, `test`, `agent`, `provider`, `discovered`, `Blocked`.
 
@@ -9,8 +9,11 @@
 |---|---|
 | M1 Use it | Local setup and real use for 2 to 4 weeks. |
 | M2 Build for myself | Changes for Nihal's own use case. Issues added when M1 ends. |
-| M3 Move to Render | Run on Render (Postgres, Key Value, Inngest) instead of Cloudflare. Slack only. |
-| M4 Discord | Discord adapter on the shared brain core. Needs M3. |
+| M3 Deploy on Cloudflare | Go live on Cloudflare, Fireworks.ai for production models, own Slack branding (MARKEYE-172). Then Slack Brain is done. |
+| Parked: Render hosting (for Discord Brain) | Not for this repo. Moves to the future Discord Brain Linear project. |
+| Parked: Discord (for Discord Brain) | Not for this repo. Moves to the future Discord Brain Linear project. |
+
+Do not add issues to the two parked milestones in this project.
 
 Future work goes in as a new milestone, a new phase label, or a Backlog issue. Ask Nihal which one.
 

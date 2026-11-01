@@ -38,5 +38,5 @@ Where things live. Update this file when folders or key files change.
 - `test/workers-shim.ts`: test setup. Tests sit next to code as `*.test.ts`.
 - `docs/guide/`: upstream user guide (current). Other `docs/*.md`: stale upstream internal docs.
 - `docs/my-setup/`: Nihal's own runbook and learnings.
-- `README.md`: product overview (Company Brain by Markeye). `docs/DEVELOPMENT.md`: settings, commands, deploy and tests. `CONTRIBUTING.md`: how to make a change. `CHANGELOG.md`: list of changes. `.github/pull_request_template.md`: PR body headings.
+- `README.md`: product overview (Slack Brain by Markeye). `docs/DEVELOPMENT.md`: settings, commands, deploy and tests. `CONTRIBUTING.md`: how to make a change. `CHANGELOG.md`: list of changes. `.github/pull_request_template.md`: PR body headings.
 - `.coderabbit.yaml`: CodeRabbit house rules (review strictness, project checks, Linear context). Routine in `.kiro/steering/review.md`.

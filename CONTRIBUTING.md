@@ -5,7 +5,7 @@ This repo is private and belongs to Markeye. These steps keep every change easy 
 ## Before you start
 1. Pull the latest `main` and read `.kiro/steering/build-queue.md`. It shows what is being built now.
 2. Only one person or session changes the repo at a time. Two at once can move `main` under an open pull request.
-3. Make sure a Linear issue exists for the work (team Markeye, project Company Brain), with a short "What" and a "Done when" list. Move it to In Progress.
+3. Make sure a Linear issue exists for the work (team Markeye, project Slack Brain), with a short "What" and a "Done when" list. Move it to In Progress.
 
 ## Making a change
 - **Docs only** (`.md` files, `docs/`, `.kiro/steering/`): commit and push straight to `main`.

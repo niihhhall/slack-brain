@@ -4,6 +4,9 @@ All notable changes to this repo. The format follows [Keep a Changelog](https://
 
 ## [Unreleased]
 
+### Changed
+- Renamed the product and repo to **Slack Brain** (`niihhhall/slack-brain`). Slack only, on Cloudflare. Render hosting and Discord moved out to a future separate Discord Brain repo. New milestone M3 Deploy on Cloudflare.
+
 ### Added
 - README rewritten for Company Brain by Markeye, with full credit to supermemory. Developer guide moved to `docs/DEVELOPMENT.md`. Added `CONTRIBUTING.md`, this changelog and a pull request template (MARKEYE-171).
 

@@ -1,7 +1,9 @@
 # Product
 
 ## What it is
-Company Brain is an AI teammate that lives in Slack. It is supermemory's former paid product, now open source under Apache 2.0.
+Slack Brain by Markeye is an AI teammate that lives in Slack. Repo: https://github.com/niihhhall/slack-brain (private, renamed from `company-brain` on 2026-11-01). It is built on Company Brain, supermemory's former paid product, open sourced under Apache 2.0.
+
+Branding (Nihal, 2026-11-01): in Slack and everything users see, only "Slack Brain" by Markeye. No supermemory name or logo. Keep `LICENSE` and one credit line to supermemory in the README Credits. The supermemory service stays as hidden memory storage.
 
 It does these things:
 - Remembers decisions, projects, owners and context from the Slack channels it is in.
@@ -24,9 +26,15 @@ Owner: Nihal (non-technical operator). Kiro does the technical work.
 
 | Milestone | Goal |
 |---|---|
-| M1 Use it | Run it locally on the free plan, connect a Slack sandbox, use it for 2 to 4 weeks, log learnings. |
+| M1 Use it | Run it locally on the free plan, connect Slack, use it for 1 to 4 weeks, log learnings. |
 | M2 Build for myself | Change and extend the repo for Nihal's own use case, based on M1 learnings. |
-| Later | Sell it to clients as a setup and support service. Added to Linear as a new milestone, phase or Backlog issue when needed. |
+| M3 Deploy on Cloudflare | Go live on Cloudflare (fixed address, Fireworks.ai models, own Slack branding). Then Slack Brain is done. |
+| Later | Sell it to clients as a setup and support service. |
+
+## Two products, two repos (Nihal, 2026-11-01)
+- **Slack Brain** (this repo): Slack only, on Cloudflare. Not Render, not Discord. Tool connections (Linear, GitHub, Google) are done here.
+- **Discord Brain** (future, separate private repo): created after Slack Brain is deployed, by copying this repo at a release tag. It holds the parked milestones "Render hosting" and "Discord". Slack parts get removed there. Its own Linear project, keys and accounts.
+- Never combine Slack and Discord in one repo.
 
 ## Client offer (future, not in scope yet)
 - One separate install per client, on the client's own Cloudflare, supermemory and model accounts.

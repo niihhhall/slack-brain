@@ -41,7 +41,8 @@ Fireworks is OpenAI compatible, so it should need config only, no code change: `
 - Do not propose Workers Paid ($5/month) as the main fix. Mention it only as an aside.
 
 ## Repo remotes
-- `origin`: https://github.com/niihhhall/company-brain (private, Nihal's copy).
+- `origin`: https://github.com/niihhhall/slack-brain (private, Nihal's copy, renamed from `company-brain` on 2026-11-01; old links redirect). The local folder is still `c:\Users\nihal\Desktop\Build\companybrain`.
+- Hosting: Cloudflare only for this repo (Nihal, 2026-11-01). Not Render. Internal Cloudflare names (`company-brain` worker, D1 `company-brain`) are kept for now so local data and the Slack install survive. Rename them once, at the M3 deploy.
 - `upstream`: https://github.com/supermemoryai/company-brain (read only, for updates).
 - Get upstream updates: `git fetch upstream` then merge `upstream/main` on a branch and open a PR.
 

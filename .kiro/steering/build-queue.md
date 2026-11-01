@@ -5,7 +5,9 @@ Source of truth for what is being built. Read this first after any chat loss, th
 Last updated: 2026-11-01
 
 ## Now
-M1 Use it. Local setup on Nihal's Windows PC, free plan.
+Product: **Slack Brain by Markeye** (repo `niihhhall/slack-brain`, renamed from `company-brain` on 2026-11-01). Slack only, on Cloudflare. M1 Use it: local setup on Nihal's Windows PC, free plan.
+
+Next in order: (1) MARKEYE-172 Slack branding PR (bot name "Slack Brain", no supermemory in Slack, placeholder icon), (2) MARKEYE-162 connect tools, (3) MARKEYE-161 last test checks, (4) MARKEYE-163 one week of daily use, then M2.
 
 ## M1 Use it
 | Issue | Task | Status |
@@ -29,17 +31,28 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | Issue | Task | Status |
 |---|---|---|
 | MARKEYE-164 | Fix 2 test files that fail to load (missing Vitest config) | Backlog, low priority, discovered |
-| MARKEYE-172 | Rename the Slack bot from "Supermemory Company Brain" to "Company Brain" (manifest, greeting, icon) | Backlog, discovered |
 | MARKEYE-166 | Empty `PUBLIC_URL` gives a broken Slack manifest | Backlog, low priority, discovered. Workaround: set `PUBLIC_URL` first |
 
 ## M2 Build for myself
 No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 
-## M3 Move to Render (milestone created 2026-11-01)
-Proposed stack, explained to Nihal and waiting for his ok: Node service on Render, Render Postgres (replaces D1), Render Key Value (replaces KV), Inngest for background jobs (replaces Durable Object timers), hosted supermemory, OpenRouter for models, Daytona or E2B for the sandbox. First issue: a design doc for Nihal to approve. No issues created yet.
+## M3 Deploy on Cloudflare (milestone created 2026-11-01)
+| Issue | Task | Status |
+|---|---|---|
+| MARKEYE-172 | Slack branding: bot name "Slack Brain", greetings without "Supermemory", product name the bot uses, OAuth client name, placeholder icon | Next. Code PR. Files: `src/setup/manifest.ts`, `src/setup/page.ts`, `src/brain/slack/greet.ts`, `src/brain/slack/home-welcome.ts`, `src/brain/slack/client.ts`, `src/brain/prompt/system.ts`, `src/brain/prompt/build.ts`, `src/brain/turn/research.ts`, `src/routes/slack/index.ts`, `src/brain/tools/mcp/oauth-provider.ts`, `src/brain/slack/bot-address.ts` (add "slack brain" alias, keep old ones), icon in `web/public` |
+Other M3 work, no issues yet: `bun run deploy` to Cloudflare, fixed address, Slack app on the live address, Fireworks.ai for production models, rename internal Cloudflare names (`company-brain` worker and D1) at deploy time, tag a release (for example `v1.0`).
 
-## M4 Discord (milestone created 2026-11-01)
-discord.js gateway bot as a Render background worker on a shared brain core with one adapter per platform. Needs M3 first. No issues created yet.
+## Parked for Discord Brain (Nihal, 2026-11-01)
+Not for this repo. Slack Brain stays Slack only, on Cloudflare. Two Linear milestones are parked here until a Discord Brain project exists: "Parked: Render hosting (for Discord Brain)" (Node on Render, Postgres, Key Value, Inngest) and "Parked: Discord (for Discord Brain)" (discord.js gateway bot as a Render worker).
+
+How Discord Brain gets created, after Slack Brain is deployed:
+1. Tag the finished Slack Brain, for example `v1.0`.
+2. `gh repo create niihhhall/discord-brain --private`.
+3. Copy Slack Brain into it with full history (keeps the Apache 2.0 credit and our change notes). The repos are independent after that.
+4. Remove the Slack parts there, write its own README and steering files.
+5. New Linear project "Discord Brain". Move both parked milestones into it.
+6. Its own keys and accounts (supermemory key, Discord bot). No shared data with Slack Brain.
+Bug fixes made later in Slack Brain must be copied into Discord Brain by hand.
 
 ## Future (not planned yet)
 - Client offer: fresh install runbook, own brand name, pricing, contract and data processing agreement.

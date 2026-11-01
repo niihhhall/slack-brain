@@ -1,6 +1,6 @@
 # Local setup runbook (Windows, free plan)
 
-End state: your own Company Brain bot in a Slack sandbox workspace, running on your PC.
+End state: your own Slack Brain bot in a Slack sandbox workspace, running on your PC.
 
 Every command starts with `cd` into the project, because PowerShell opens in your home folder.
 
