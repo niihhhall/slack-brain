@@ -13,7 +13,7 @@ M1 Use it. Local setup on Nihal's Windows PC, free plan.
 | MARKEYE-156 | Repo setup: private copy, steering files, setup docs | Done |
 | MARKEYE-157 | Install dependencies and pass type check and tests | Done (2 test files fail to load, see MARKEYE-164) |
 | MARKEYE-158 | Get keys: supermemory and one AI model key | Done (supermemory free, OpenRouter free tier: 50 free model requests a day) |
-| MARKEYE-165 | Let the brain use a free OpenRouter model (`google/gemma-4-26b-a4b-it:free`) | Next, plan waiting for Nihal's yes (discovered) |
+| MARKEYE-165 | Let the brain use a free OpenRouter model (`google/gemma-4-26b-a4b-it:free`) | In Review: PR #1 (`markeye-165`), waiting for CodeRabbit to be enabled on the repo and Nihal's merge ok. `OPENROUTER_MODEL` set in `.dev.vars`. Free model returned 429 (shared upstream limit) on 2 test calls |
 | MARKEYE-159 | Run locally with a Cloudflare tunnel | In progress: `bun run dev` runs on http://localhost:8787, tunnel not started |
 | MARKEYE-160 | Create Slack sandbox and Slack app, install the bot | Todo |
 | MARKEYE-161 | First real test: answers, memory and privacy | Todo |
@@ -47,11 +47,15 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 | Private channel content stays private | Not run |
 | Tool actions from Slack | Not run |
 
+## Free OpenRouter models with tool support (2026-11-01)
+`google/gemma-4-26b-a4b-it:free` (chosen), `google/gemma-4-31b-it:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`, `nvidia/nemotron-3.5-super-vl:free`, `thinkingmachines/inkling:free`, `cohere/north-mini-code:free` and others. Free models share an upstream rate limit pool, so 429 errors happen at busy times.
+
 ## Environment facts (2026-11-01)
 - Installed: Bun 1.4.3, Node 24.12.0, Git 2.51, GitHub CLI 2.82, cloudflared 2026.10.3.
 - Not installed: Docker (not needed on the free plan).
 - Upstream base commit: `ef8a45e` (supermemoryai/company-brain main).
 
 ## Waiting on Nihal
-- Yes or no on the MARKEYE-165 plan (free model setting).
+- Turn on CodeRabbit for `niihhhall/company-brain` (GitHub app settings), then merge ok for PR #1.
+- Pick a backup free model if Gemma stays rate limited, or add a free Google AI Studio key in OpenRouter integrations.
 - A free Slack developer program account for the sandbox workspace (MARKEYE-160).
