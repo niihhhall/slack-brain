@@ -65,3 +65,4 @@ The free tunnel URL changes on every restart. Then:
 | Long answers stop early | Free plan limit of 50 outside calls per request. |
 | Sandbox tools fail | The free plan needs `DAYTONA_API_KEY` in `.dev.vars`. |
 | Strange errors after a pull | Run `bun install` again. |
+| `bun run dev` stops with `EBUSY: resource busy or locked, rm ... dist/web` | Windows locks the build folder when files change while the app runs (for example a branch switch). Stop the app with `x` or Ctrl+C, then run `bun run dev` again. |
