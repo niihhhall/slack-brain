@@ -7,7 +7,7 @@ Last updated: 2026-11-01
 ## Now
 Product: **Slack Brain by Markeye** (repo `niihhhall/slack-brain`, renamed from `company-brain` on 2026-11-01). Slack only, on Cloudflare. M1 Use it: local setup on Nihal's Windows PC, free plan.
 
-Next in order: (1) MARKEYE-172 Slack branding PR (bot name "Slack Brain", no supermemory in Slack, placeholder icon), (2) MARKEYE-162 connect tools, (3) MARKEYE-161 last test checks, (4) MARKEYE-163 one week of daily use, then M2.
+Next in order: (1) MARKEYE-172 Slack branding: PR #6 open, run the CodeRabbit loop (max 4 rounds), merge only on Nihal's yes, (2) MARKEYE-162 connect tools, (3) MARKEYE-161 last test checks, (4) MARKEYE-163 one week of daily use, then M2.
 
 ## M1 Use it
 | Issue | Task | Status |
@@ -39,7 +39,7 @@ No issues yet. Draft them from `docs/my-setup/learnings.md` when M1 ends.
 ## M3 Deploy on Cloudflare (milestone created 2026-11-01)
 | Issue | Task | Status |
 |---|---|---|
-| MARKEYE-172 | Slack branding: bot name "Slack Brain", greetings without "Supermemory", product name the bot uses, OAuth client name, placeholder icon | Next. Code PR. Files: `src/setup/manifest.ts`, `src/setup/page.ts`, `src/brain/slack/greet.ts`, `src/brain/slack/home-welcome.ts`, `src/brain/slack/client.ts`, `src/brain/prompt/system.ts`, `src/brain/prompt/build.ts`, `src/brain/turn/research.ts`, `src/routes/slack/index.ts`, `src/brain/tools/mcp/oauth-provider.ts`, `src/brain/slack/bot-address.ts` (add "slack brain" alias, keep old ones), icon in `web/public` |
+| MARKEYE-172 | Slack branding: bot name "Slack Brain", greetings without "Supermemory", product name the bot uses, OAuth client name, placeholder icon | In Review: PR #6 (`markeye-172`, commit eb2e4ef). Name lives in `src/config/brand.ts`. Check types pass, 64 tests pass. Waiting for CodeRabbit round 1. After merge: Nihal re-applies the manifest (name, description) and uploads `web/public/slack-icon.png` in the Slack app settings. Kept on purpose: internal AI prompt text, `#company-brain` channel name, web dashboard labels. Original plan: Files: `src/setup/manifest.ts`, `src/setup/page.ts`, `src/brain/slack/greet.ts`, `src/brain/slack/home-welcome.ts`, `src/brain/slack/client.ts`, `src/brain/prompt/system.ts`, `src/brain/prompt/build.ts`, `src/brain/turn/research.ts`, `src/routes/slack/index.ts`, `src/brain/tools/mcp/oauth-provider.ts`, `src/brain/slack/bot-address.ts` (add "slack brain" alias, keep old ones), icon in `web/public` |
 Other M3 work, no issues yet: `bun run deploy` to Cloudflare, fixed address, Slack app on the live address, Fireworks.ai for production models, rename internal Cloudflare names (`company-brain` worker and D1) at deploy time, tag a release (for example `v1.0`).
 
 ## Parked for Discord Brain (Nihal, 2026-11-01)
