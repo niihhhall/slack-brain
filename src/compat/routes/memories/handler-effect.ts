@@ -6,6 +6,7 @@ import {
 	SpaceCreationError,
 } from "@/services/errors"
 import { VectorDBService } from "../../services/vectordb"
+import { dreamingMode } from "./dreaming"
 import type { BatchItemResult } from "./helpers"
 
 export type AddMemorySingleParams = {
@@ -74,9 +75,14 @@ export function addMemorySingle(
 			)
 		}
 
+		// Changed by Nihal Mishra, 2026-11-01: send `dreaming`. The API accepts
+		// it on this endpoint, but SDK 4.x does not type it (MARKEYE-168).
+		const dreaming = dreamingMode(params.dreaming)
+
 		return yield* Effect.tryPromise({
 			try: async (): Promise<BatchItemResult> => {
 				const result = await client.documents.add({
+					...(dreaming ? { dreaming } : {}),
 					content: requestParams.content,
 					...(requestParams.customId
 						? { customId: requestParams.customId }
