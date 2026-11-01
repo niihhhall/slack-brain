@@ -25,11 +25,13 @@ import {
 	type SlackUserInfo,
 } from "./client"
 import { mentionedUserIds } from "./events"
+import { observeDelaySeconds } from "./observe-delay"
 import { getCachedSlackUserProfiles } from "./profile-cache"
 import { buildSlackPromptBatch } from "./prompt-batch"
 import { getWorkspaceByTeamId, type SlackOrg } from "./workspace"
 
-const OBSERVE_DELAY_SECONDS = 3 * 60
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-169): the observe wait (was a
+// fixed 3 minutes) now comes from CHANNEL_OBSERVE_DELAY_SECONDS.
 const CONTINUE_DELAY_SECONDS = 1
 const RETRY_BASE_DELAY_SECONDS = 60
 const RETRY_MAX_DELAY_SECONDS = 15 * 60
@@ -656,7 +658,7 @@ async function attemptChannelObserveArm(
 		scheduled = await scheduleChannelObserve(
 			agent,
 			{ ...payload, retryAttempt: retry.attempt },
-			OBSERVE_DELAY_SECONDS,
+			observeDelaySeconds(brainAgent(agent).env),
 		)
 		if (!isBrainMemoryResetEpochCurrent(agent, payload.resetEpoch ?? 0)) {
 			await agent.cancelSchedule(scheduled.id).catch(() => false)
