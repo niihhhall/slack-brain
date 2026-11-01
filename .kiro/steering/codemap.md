@@ -38,3 +38,4 @@ Where things live. Update this file when folders or key files change.
 - `test/workers-shim.ts`: test setup. Tests sit next to code as `*.test.ts`.
 - `docs/guide/`: upstream user guide (current). Other `docs/*.md`: stale upstream internal docs.
 - `docs/my-setup/`: Nihal's own runbook and learnings.
+- `.coderabbit.yaml`: CodeRabbit house rules (review strictness, project checks, Linear context). Routine in `.kiro/steering/review.md`.

@@ -20,3 +20,11 @@ Future work goes in as a new milestone, a new phase label, or a Backlog issue. A
 - When it ends: move the issue, add a short comment with the commit or PR link, update `build-queue.md`.
 - Branch names come from the issue (`markeye-<number>`). Never name a branch after an issue that does not exist.
 - PR body: `Fixes MARKEYE-<n>` or `Refs MARKEYE-<n>`.
+
+## CodeRabbit and Linear
+CodeRabbit is connected to Linear (team `MARKEYE`). It reads the linked issue during each review and checks that the PR does what the issue asks. Write issues so this check works:
+- Every issue (and every new project or milestone) gets a short "What" and a "Done when" list of checks anyone can verify.
+- Keep the issue up to date when the plan changes, before pushing the code, so CodeRabbit checks against the current plan.
+- When CodeRabbit says the PR misses part of the issue, either finish that part or write in the issue why it moved to another issue.
+- CodeRabbit can create Linear issues from a PR comment. The same rule applies: only when Nihal says so, or with label `discovered` and Nihal is told.
+- After each merge, add lessons from the CodeRabbit review to `docs/my-setup/learnings.md`, so we learn from every PR.
