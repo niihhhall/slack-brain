@@ -52,7 +52,7 @@ discord.js gateway bot as a Render background worker on a shared brain core with
 | `/health`, `/setup` and `/` load on localhost | Pass (D1 migration applied on first request) |
 | `/health` and `/setup` load over the tunnel | Pass |
 | Bot replies to DM and mention | DM pass (2026-11-01). Mention not run. Note: the cost log line says `grok-4.5` with an estimate, but the real call goes to `OPENROUTER_MODEL` and OpenRouter shows 0 USD |
-| Memory recall of an older decision | Try 1 too early. Try 2 fail: document saved (11:07 UTC) but supermemory still `dreaming`, so search has no memory for it. Try 3 after processing finishes |
+| Memory recall of an older decision | PASS (2026-11-01, after MARKEYE-168): both decisions recalled with owner (Linear, invoices on the 1st). Delay from post to recall is 3 to 4 minutes: 180s observe wait + model + about 25s supermemory instant processing. Nihal wants 30 seconds or less |
 | Private channel content stays private | Not run |
 | Tool actions from Slack | Not run |
 
