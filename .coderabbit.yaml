@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit house rules for Company Brain (MARKEYE-170).
+# Review routine: .kiro/steering/review.md
+
+language: en-GB
+tone_instructions: >-
+  Be direct and strict. The repo owner is non-technical: open each comment with one plain English sentence on what breaks and who it affects, then the technical detail.
+
+reviews:
+  profile: assertive
+  high_level_summary: true
+  high_level_summary_instructions: >-
+    Write for a non-technical owner: what changes for Slack users, what could break, and how it was tested. Short sentences, plain words, no dashes.
+  sequence_diagrams: true
+  estimate_code_review_effort: true
+  assess_linked_issues: true
+  related_issues: true
+  related_prs: true
+  suggested_labels: true
+  suggested_reviewers: false
+  poem: false
+  in_progress_fortune: false
+  enable_prompt_for_ai_agents: true
+  collapse_walkthrough: false
+  abort_on_close: true
+
+  # Green light: CodeRabbit asks for changes on blocking findings and
+  # approves once they are resolved and the pre-merge checks pass.
+  auto_approvals:
+    enabled: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    auto_pause_after_reviewed_commits: 0
+    base_branches:
+      - main
+
+  path_filters:
+    - "!dist/**"
+    - "!dist-brain/**"
+    - "!node_modules/**"
+    - "!.wrangler/**"
+    - "!bun.lock"
+    - "!worker-configuration.d.ts"
+    - "!src/db/migrations.generated.ts"
+
+  path_instructions:
+    - path: "**/*.{ts,tsx}"
+      instructions: |
+        House style: tabs, no semicolons, Hono for routes, Drizzle for D1, Effect where the file already uses it.
+        Flag any secret, token or API key value written into code, logs, errors or test fixtures. Secrets come from env (`.dev.vars` locally, Cloudflare secrets when deployed).
+        Flag unvalidated input at trust boundaries (Slack events, HTTP routes, MCP and tool results, model output used as data).
+        Flag code that only works on Workers Paid. The owner runs the Cloudflare free plan: 50 outbound calls per request, no container sandbox.
+        If the file came from upstream supermemoryai/company-brain and is changed here, the change must carry a short comment in the form "Changed by Nihal Mishra, <date> (MARKEYE-<n>): <why>".
+        No en dashes or em dashes in comments or strings.
+
+    - path: "src/{brain/memory,memory}/**"
+      instructions: |
+        Privacy is the top rule. Memory reads must use the asker's own access:
+        public channel reads shared org memory; private channel reads that channel plus shared; DM reads personal memory, the asker's private channels, and shared.
+        Flag any change that widens a container tag, drops a scope filter, or lets one user's or channel's memory reach another.
+        supermemory limits: entityContext max 1500 characters; check `dreaming` mode is passed where documents are written.
+
+    - path: "src/brain/slack/**"
+      instructions: |
+        Slack requests must pass signature verification (`verify.ts`) before any work.
+        Never log message text, user emails or tokens. Private channel content must not reach public replies.
+        Check Slack rate limits and retries, and that the bot only speaks up within the org and channel proactivity settings.
+
+    - path: "src/brain/{turn,tools,lease,codemode,auto-research}/**"
+      instructions: |
+        Count outbound calls per request: the free plan allows 50. Flag loops or fan out that can exceed it.
+        Tool actions must run under the asker's own connection. Side effects (send, delete, write to another tool) need the approval flow.
+        Flag model or tool output that is trusted as instructions.
+
+    - path: "src/{db,routes,auth,setup}/**"
+      instructions: |
+        Schema changes need a migration from `bun run db:generate`, committed under `drizzle/` and bundled. Flag destructive migrations (drop, rename) without a backup note.
+        Routes must check the session and org before reading or changing data. Use parameterized Drizzle queries only.
+
+    - path: "drizzle/**"
+      instructions: |
+        Migrations are applied automatically on the first request. Flag any statement that can lose data or lock large tables.
+
+    - path: "web/**"
+      instructions: |
+        React 19 and Tailwind 4. Check accessibility (labels, keyboard use, contrast) and that no secret or token reaches the browser.
+
+    - path: "**/*.test.ts"
+      instructions: |
+        Tests should check behaviour a user or caller can see, not internal details. Flag tests that can never fail or that call real paid services.
+
+    - path: "**/*.md"
+      instructions: |
+        Plain English for a non-technical reader. No en dashes or em dashes. File names, paths and commands must be exact and in backticks. Check that every path named exists in the repo.
+
+    - path: ".coderabbit.yaml"
+      instructions: |
+        Check every key against the CodeRabbit schema v2. Flag settings that need a paid plan without a note.
+
+  pre_merge_checks:
+    docstrings:
+      mode: "off"
+    title:
+      mode: warning
+      requirements: >-
+        Short plain English, under 72 characters, starting with a conventional type (feat, fix, docs, chore, refactor, test, ci) and ending with the issue key in brackets, for example "fix: keep private channels private (MARKEYE-170)".
+    description:
+      mode: warning
+    issue_assessment:
+      mode: warning
+    # Custom checks on a private repo need the Team plan or above.
+    # The branch name is not visible to the check, so only the description is checked.
+    custom_checks:
+      - name: "Linear issue linked"
+        mode: error
+        instructions: >-
+          Pass if the PR description contains "Fixes MARKEYE-<number>" or "Refs MARKEYE-<number>", and also a Linear issue URL of the form "https://linear.app/markeye/issue/MARKEYE-<number>" with the same number. A platform-native Linear link to the same issue may stand in for the URL. Fail otherwise.
+      - name: "No secrets committed"
+        mode: error
+        instructions: >-
+          Fail if any changed file adds a real looking API key, token, password or private key, or adds a `.dev.vars` file. Key names and placeholders such as "<your key>" are fine.
+      - name: "No dashes in text"
+        mode: warning
+        instructions: >-
+          Fail if any added line in the diff contains an en dash (U+2013) or an em dash (U+2014). Ignore lines that were only moved, not added.
+      - name: "Upstream changes noted"
+        mode: warning
+        instructions: >-
+          For each changed file that also exists in the upstream repo supermemoryai/company-brain, pass only if the change adds or keeps a comment starting "Changed by Nihal Mishra". New files and files under `docs/my-setup/` and `.kiro/` pass.
+
+chat:
+  auto_reply: true
+  art: false
+  integrations:
+    # Linear needs the Essentials plan or above, and Linear connected in the CodeRabbit app.
+    linear:
+      usage: enabled
+
+# Knowledge Base features need the Essentials plan or above on this private repo.
+knowledge_base:
+  web_search:
+    enabled: true
+  learnings:
+    scope: auto
+  issues:
+    scope: auto
+  pull_requests:
+    scope: auto
+  # Linear needs the Essentials plan or above, and Linear connected in the CodeRabbit app.
+  linear:
+    usage: enabled
+    team_keys:
+      - MARKEYE
+  code_guidelines:
+    enabled: true
+    # A plain string would scope the steering files to their own folder only.
+    filePatterns:
+      - files: ".kiro/steering/**/*.md"
+        applyTo: "src/**,web/**,scripts/**,test/**,drizzle/**,docs/**"
