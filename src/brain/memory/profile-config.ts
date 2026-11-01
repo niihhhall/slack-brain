@@ -31,6 +31,14 @@ function clip(text: string, max: number): string {
 	return `${text.slice(0, max - 1).trimEnd()}…`
 }
 
+/** Longest org, domain, channel or member name used in a context line. */
+const NAME_MAX_CHARS = 80
+
+/** Caps a workspace name so it cannot push fixed rules past the limit. */
+function nameLabel(text: string): string {
+	return clip(text.trim(), NAME_MAX_CHARS)
+}
+
 /**
  * Joins entity context lines within ENTITY_CONTEXT_MAX_CHARS. Fixed lines are
  * kept whole; the one flexible line (free text from the workspace, such as the
@@ -125,7 +133,8 @@ export function buildBrainSharedEntityContext(params: {
 	about?: string | null
 }): string {
 	// Changed by Nihal Mishra, 2026-11-01: shorter wording, fits the 1500 limit.
-	const header = `Organization: ${params.orgName}${params.domain ? ` (${params.domain})` : ""}. Shared Company Brain: this org's collective memory, fed from Slack.`
+	const domain = params.domain?.trim()
+	const header = `Organization: ${nameLabel(params.orgName)}${domain ? ` (${nameLabel(domain)})` : ""}. Shared Company Brain: this org's collective memory, fed from Slack.`
 	const about = params.about?.trim()
 	return fitEntityContext([
 		header,
@@ -141,7 +150,9 @@ export function buildBrainSharedEntityContext(params: {
 export function buildBrainPersonalEntityContext(params: {
 	memberName?: string | null
 }): string {
-	const who = params.memberName?.trim() || "this teammate"
+	const who = params.memberName?.trim()
+		? nameLabel(params.memberName)
+		: "this teammate"
 	return fitEntityContext([
 		`This is ${who}'s private memory, formed only from their direct messages with Company Brain.`,
 		`Capture what helps serve ${who} personally: their preferences and working patterns, their tasks and next steps, and their working context.`,
@@ -156,7 +167,7 @@ export function buildBrainPrivateChannelEntityContext(params: {
 	purpose?: string | null
 }): string {
 	const label = params.channelName?.trim()
-		? `the private channel #${params.channelName.trim()}`
+		? `the private channel #${nameLabel(params.channelName)}`
 		: "this private channel"
 	const purpose = params.purpose?.trim()
 	return fitEntityContext([

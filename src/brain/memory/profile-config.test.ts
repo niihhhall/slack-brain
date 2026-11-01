@@ -44,13 +44,29 @@ describe("entity contexts fit supermemory's limit", () => {
 		expect(output).toContain("Do NOT leak this into the shared brain.")
 	})
 
-	it("stays within the limit even for very long names", () => {
-		expect(
-			buildBrainSharedEntityContext({ orgName: LONG, about: LONG }).length,
-		).toBeLessThanOrEqual(ENTITY_CONTEXT_MAX_CHARS)
-		expect(
-			buildBrainPersonalEntityContext({ memberName: LONG }).length,
-		).toBeLessThanOrEqual(ENTITY_CONTEXT_MAX_CHARS)
+	it("keeps every shared rule even with a very long org name and domain", () => {
+		const output = buildBrainSharedEntityContext({
+			orgName: LONG,
+			domain: LONG,
+			about: LONG,
+		})
+		expect(output.length).toBeLessThanOrEqual(ENTITY_CONTEXT_MAX_CHARS)
+		expect(output).toContain("Hold ONE current answer per subject")
+		expect(output).toContain("person_<slack_user_id>")
+		expect(output).toContain("Store it only when that tool is not connected.")
+	})
+
+	it("keeps the rules with very long member and channel names", () => {
+		const personal = buildBrainPersonalEntityContext({ memberName: LONG })
+		expect(personal.length).toBeLessThanOrEqual(ENTITY_CONTEXT_MAX_CHARS)
+		expect(personal).toContain("This memory is private to this person.")
+		const channel = buildBrainPrivateChannelEntityContext({
+			channelName: LONG,
+			purpose: LONG,
+		})
+		expect(channel.length).toBeLessThanOrEqual(ENTITY_CONTEXT_MAX_CHARS)
+		expect(channel).toContain("Do NOT leak this into the shared brain.")
+		expect(channel).toContain("Store it only when that tool is not connected.")
 	})
 
 	it("leaves out the About line when there is no description", () => {
