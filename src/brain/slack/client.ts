@@ -1,4 +1,5 @@
-import { PRODUCT_NAME } from "../../config/brand"
+import { getConfig } from "@/config"
+import { PRODUCT_NAME, productIconUrl } from "../../config/brand"
 import { slackCredentials } from "../../setup/config-store"
 import { getCatalogIconUrlForToolLabel } from "../tools/mcp/catalog"
 import {
@@ -690,7 +691,11 @@ export type SlackApprovalCard = {
 	expiresAt: number
 }
 
-const BRAIN_LOGO_URL = "https://supermemory.ai/images/brain-head.png"
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): approval cards fall back to
+// this deployment's own icon (web/public/slack-icon.png), not the supermemory logo.
+function brainLogoUrl(): string | undefined {
+	return productIconUrl(getConfig().publicUrl)
+}
 
 const APPROVAL_STATUS_META: Record<string, { emoji: string; label: string }> = {
 	Approved: { emoji: "✅", label: "Approved" },
@@ -721,7 +726,7 @@ export function approvalBlocks(
 	const iconUrl =
 		card.iconUrl ??
 		getCatalogIconUrlForToolLabel(card.slug, card.toolName, action) ??
-		BRAIN_LOGO_URL
+		brainLogoUrl()
 	const labels = actionLabels(action)
 	const statusLabel = meta?.label ?? status
 	const title = status
@@ -796,11 +801,9 @@ export function approvalBlocks(
 			width: "standard",
 			has_header_divider: !status,
 			...(status ? { is_collapsible: true, default_collapsed: true } : {}),
-			icon: {
-				type: "image",
-				image_url: iconUrl,
-				alt_text: action,
-			},
+			...(iconUrl
+				? { icon: { type: "image", image_url: iconUrl, alt_text: action } }
+				: {}),
 			title: { type: "plain_text", text: clip(title, 150), emoji: true },
 			subtitle: { type: "mrkdwn", text: clip(subtitle, 150) },
 			child_blocks: childBlocks,
@@ -947,7 +950,7 @@ export function leaseBlocks(
 	const iconUrl =
 		card.iconUrl ??
 		getCatalogIconUrlForToolLabel(card.serverSlug, card.serverName) ??
-		BRAIN_LOGO_URL
+		brainLogoUrl()
 	const askerName = card.askerName?.trim() || "a teammate"
 
 	const childBlocks: unknown[] = [
@@ -1044,11 +1047,15 @@ export function leaseBlocks(
 			width: "standard",
 			has_header_divider: !canCollapse,
 			...(canCollapse ? { is_collapsible: true, default_collapsed: true } : {}),
-			icon: {
-				type: "image",
-				image_url: iconUrl,
-				alt_text: card.serverName,
-			},
+			...(iconUrl
+				? {
+						icon: {
+							type: "image",
+							image_url: iconUrl,
+							alt_text: card.serverName,
+						},
+					}
+				: {}),
 			title: { type: "plain_text", text: clip(title, 150), emoji: true },
 			subtitle: {
 				type: "plain_text",

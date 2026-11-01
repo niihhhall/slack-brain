@@ -6,3 +6,21 @@ export const PRODUCT_NAME = "Slack Brain"
 
 /** Name the bot uses for its own Slack account and saved memory. */
 export const PRODUCT_ACCOUNT_LABEL = `${PRODUCT_NAME} account`
+
+/** The product name as people type it to address the bot ("slack brain"). */
+export const PRODUCT_ALIAS = PRODUCT_NAME.trim().toLowerCase()
+
+/**
+ * Product icon served by this deployment (`web/public/slack-icon.png`), or
+ * undefined when the public URL is not known yet.
+ */
+export function productIconUrl(publicUrl: string | undefined): string | undefined {
+	const base = publicUrl?.trim().replace(/\/+$/, "")
+	return base ? `${base}/slack-icon.png` : undefined
+}
+
+/** This deployment's setup page, or undefined when the public URL is not known yet. */
+export function productSetupUrl(publicUrl: string | undefined): string | undefined {
+	const base = publicUrl?.trim().replace(/\/+$/, "")
+	return base ? `${base}/setup` : undefined
+}

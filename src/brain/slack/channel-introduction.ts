@@ -126,14 +126,14 @@ function fallbackIntroduction(args: {
 	const name = args.installerName.trim() || "your admin"
 	const theme = args.themes[0]
 	if (!theme) {
-		return `Hey folks — ${PRODUCT_NAME} just pulled up a chair 👋 ${name} brought me in, and I’ve caught up on the last seven days here. Tag me when you want the backstory, a decision pulled out of the scroll, or the shortest possible version of a long Slack week.`
+		return `Hey folks, ${PRODUCT_NAME} just pulled up a chair 👋 ${name} brought me in, and I’ve caught up on the last seven days here. Tag me when you want the backstory, a decision pulled out of the scroll, or the shortest possible version of a long Slack week.`
 	}
 	const check = args.checks.find((item) => item.themeId === theme.id)
 	const apps = check?.verdict === "corroborated" ? check.servers : []
 	const crosscheck = apps.length
 		? ` ${apps.map(serverLabel).join(" and ")} point in the same direction.`
 		: ""
-	return `Hey folks — ${PRODUCT_NAME} just pulled up a chair 👋 ${name} brought me in, and I’ve caught up on the last seven days here. The conversation around ${theme.title.toLowerCase()} stood out.${crosscheck} Tag me when you want the backstory, the decision behind the decision, or a mercifully short catch-up.`
+	return `Hey folks, ${PRODUCT_NAME} just pulled up a chair 👋 ${name} brought me in, and I’ve caught up on the last seven days here. The conversation around ${theme.title.toLowerCase()} stood out.${crosscheck} Tag me when you want the backstory, the decision behind the decision, or a mercifully short catch-up.`
 }
 
 export async function composeChannelIntroduction(args: {

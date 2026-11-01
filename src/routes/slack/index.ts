@@ -64,7 +64,7 @@ import { decryptToken, encryptToken } from "@/lib/crypto"
 import { getCompanyBrainEntitlement } from "@/lib/payments/company-brain-entitlement"
 import type { AppContext } from "@/types"
 // Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): own product name in user-facing text.
-import { PRODUCT_NAME } from "../../config/brand"
+import { PRODUCT_NAME, productSetupUrl } from "../../config/brand"
 
 const SLACK_SCOPES = [
 	"app_mentions:read",
@@ -93,31 +93,39 @@ const OAUTH_STATE_TTL_SECONDS = 600
 const EVENT_DEDUP_TTL_SECONDS = 60 * 60 * 24
 
 const NOT_CONNECTED_TEXT =
-	`${PRODUCT_NAME} isn't connected to this Slack workspace yet. Sign up for ${PRODUCT_NAME} to set it up.`
-const NOT_CONNECTED_BLOCKS = [
-	{
-		type: "section",
-		text: {
-			type: "mrkdwn",
-			text: `${PRODUCT_NAME} isn't connected to this Slack workspace yet. Sign up for ${PRODUCT_NAME} to set it up.`,
+	`${PRODUCT_NAME} isn't connected to this Slack workspace yet. Ask a workspace admin to set it up.`
+
+// Changed by Nihal Mishra, 2026-11-01 (MARKEYE-172): the button opens this
+// deployment's setup page, not supermemory's app. No button when the public URL
+// is not known yet.
+function notConnectedBlocks(publicUrl: string | undefined): unknown[] {
+	const setupUrl = productSetupUrl(publicUrl)
+	return [
+		{
+			type: "section",
+			text: { type: "mrkdwn", text: NOT_CONNECTED_TEXT },
 		},
-	},
-	{
-		type: "actions",
-		elements: [
-			{
-				type: "button",
-				text: {
-					type: "plain_text",
-					text: `Sign up for ${PRODUCT_NAME}`,
-					emoji: true,
-				},
-				url: "https://app.supermemory.ai",
-				style: "primary",
-			},
-		],
-	},
-]
+		...(setupUrl
+			? [
+					{
+						type: "actions",
+						elements: [
+							{
+								type: "button",
+								text: {
+									type: "plain_text",
+									text: `Set up ${PRODUCT_NAME}`,
+									emoji: true,
+								},
+								url: setupUrl,
+								style: "primary",
+							},
+						],
+					},
+				]
+			: []),
+	]
+}
 
 const DEFAULT_CONSUMER_ORIGIN = "https://app.supermemory.ai"
 
@@ -791,7 +799,7 @@ export const slackRoutes = new Hono<AppContext>()
 						event.channel,
 						NOT_CONNECTED_TEXT,
 						event.thread_ts ?? event.ts,
-						NOT_CONNECTED_BLOCKS,
+						notConnectedBlocks(c.env.PUBLIC_URL),
 					),
 				)
 			}
